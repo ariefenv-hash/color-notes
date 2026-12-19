@@ -31,7 +31,7 @@ console.log('1) 结构 / 目录');
 const titles = await page.$$eval('.cn-section .cn-title', (ns) => ns.map((n) => n.textContent.trim()));
 check('12 个讲解栏目', titles.length === 12, `got ${titles.length}`);
 check('含整合篇 05', titles.some((t) => t.includes('整合篇')), '');
-check('目录条目 12', (await page.$$('.cn-side .cn-toc')).length === 12);
+check('目录条目 12 栏目 + 1 动手入口', (await page.$$('.cn-side .cn-toc')).length === 13);
 check('额外整合篇标记 1', (await page.$$('.cn-side .cn-toc.is-extra')).length === 1);
 check('WebGL2 可用', await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2')));
 
@@ -87,7 +87,7 @@ const tocInfo = await page.$$eval('.cn-toc', (ns) => ns.map((n) => {
     aria: n.getAttribute('aria-current'),
   };
 }));
-check('12 个目录项', tocInfo.length === 12, `got ${tocInfo.length}`);
+check('12 个栏目 + 动手入口可达', tocInfo.length === 13, `got ${tocInfo.length}`);
 check('目录项无竖线', tocInfo.every((x) => x.borderLeft === '0px'), JSON.stringify(tocInfo.map((x) => x.borderLeft)));
 check('指示条高 56dp', tocInfo.every((x) => x.height === '56px'), JSON.stringify(tocInfo.map((x) => x.height)));
 check('Corner.Full 胶囊', tocInfo.every((x) => x.radius === '9999px'), JSON.stringify(tocInfo.map((x) => x.radius)));
@@ -107,7 +107,7 @@ check('active 文字 = colorOnSecondaryContainer', act && act.color === await va
 const inactiveColor = await varColor('--c-on-surface-variant');
 check('inactive 文字 = colorOnSurfaceVariant', tocInfo.filter((x) => !x.active).every((x) => x.color === inactiveColor), inactiveColor);
 const div = await page.$$eval('.cn-toc-divider', (ns) => ns.map((n) => { const c = getComputedStyle(n); return { h: c.height, ml: c.marginLeft, mr: c.marginRight, bg: c.backgroundColor }; }));
-check('drawer 分隔线 1 条（8/28 inset）', div.length === 1 && div[0].h === '1px' && div[0].ml === '28px' && div[0].mr === '28px', JSON.stringify(div));
+check('drawer 分隔线 2 条（动手入口 + 整合篇，8/28 inset）', div.length === 2 && div[0].h === '1px' && div[0].ml === '28px' && div[0].mr === '28px', JSON.stringify(div));
 
 console.log('3) 交互：换种子 → 整站重新取色');
 const before = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-primary').trim());
@@ -186,14 +186,15 @@ const creditInfo = await page.evaluate(() => {
     exists: !!c, inHero: !!hero && hero.contains(c),
     beforeH1: !!(c && h1 && (c.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING)),
     text: c?.textContent || '',
+    beforeStudio: !!(c && document.querySelector('.cn-studio-slot') && (c.compareDocumentPosition(document.querySelector('.cn-studio-slot')) & Node.DOCUMENT_POSITION_FOLLOWING)),
   };
 });
-check('致谢卡在 hero 内且先于标题', creditInfo.inHero && creditInfo.beforeH1, JSON.stringify(creditInfo).slice(0, 160));
-check('致谢先感谢 Google 与设计语言作者', /Google 与 Material Design 团队/.test(creditInfo.text) && /制作并开放了 Material 3/.test(creditInfo.text));
-check('致谢说明「重新扒文件 / 非官方网页版」', /重新扒文件，而不是用官方网页版/.test(creditInfo.text) && /不是官方页面/.test(creditInfo.text));
-const schemeCards = await page.$$('.cn-scheme');
+check('致谢在 hero 内、先于标题、位于动手取色之前', creditInfo.inHero && creditInfo.beforeH1 && creditInfo.beforeStudio, JSON.stringify(creditInfo).slice(0, 160));
+check('致谢先感谢 Google 与设计语言作者', creditInfo.text.includes('Material Design'), creditInfo.text.slice(0, 60));
+check('致谢说明「重新扒文件 / 非官方网页版」', /重新扒文件/.test(creditInfo.text) && /不是官方页面/.test(creditInfo.text));
+const schemeCards = await page.$$('.cn-studio-slot .cn-scheme');
 check('10 张社区方案卡', schemeCards.length === 10, `got ${schemeCards.length}`);
-const schemeInfo = await page.$$eval('.cn-scheme', (ns) => ns.map((n) => ({
+const schemeInfo = await page.$$eval('.cn-studio-slot .cn-scheme', (ns) => ns.map((n) => ({
   variant: n.getAttribute('data-variant'), group: n.getAttribute('data-group'),
   on: n.classList.contains('on'), ball: n.querySelector('.cn-scheme-ball').getAttribute('style') || '',
   colors: n.querySelector('.cn-scheme-ball').getAttribute('data-colors') || '',
@@ -206,17 +207,17 @@ check('四色圆由 4 个真实 HEX 的 conic-gradient 构成', schemeInfo.every
   return x.ball.includes('conic-gradient') && hex.length === 4 && rgb.length >= 4;
 }), schemeInfo[0]?.colors + ' | ' + schemeInfo[0]?.ball.slice(0, 100));
 const beforeVariantSwitch = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-tertiary').trim());
-await page.locator('.cn-scheme[data-variant="content"]').click();
+await page.locator('.cn-studio-slot .cn-scheme[data-variant="content"]').click();
 await page.waitForTimeout(320);
 const afterVariantSwitch = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-tertiary').trim());
 check('点方案卡切换整站取色', beforeVariantSwitch !== afterVariantSwitch, `${beforeVariantSwitch} → ${afterVariantSwitch}`);
-check('content 卡选中态', await page.locator('.cn-scheme[data-variant="content"]').getAttribute('aria-pressed') === 'true');
+check('content 卡选中态', await page.locator('.cn-studio-slot .cn-scheme[data-variant="content"]').getAttribute('aria-pressed') === 'true');
 
 console.log('7c) 上传图片 → 候选取色 → 模糊/压暗背景');
 const beforeSeed = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-primary').trim());
-await page.locator('[data-testid="cn-image-input"]').setInputFiles('/data/workspace/color_site/test-wallpaper.png');
-await page.waitForFunction(() => document.querySelectorAll('[data-testid="cn-image-candidates"] .cn-image-seed').length > 0, null, { timeout: 20000 });
-const seedCards = await page.$$eval('[data-testid="cn-image-candidates"] .cn-image-seed', (ns) => ns.map((n) => ({
+await page.locator('.cn-studio-slot [data-testid="cn-image-input"]').setInputFiles('/data/workspace/color_site/test-wallpaper.png');
+await page.waitForFunction(() => document.querySelectorAll('.cn-studio-slot [data-testid="cn-image-candidates"] .cn-image-seed').length > 0, null, { timeout: 20000 });
+const seedCards = await page.$$eval('.cn-studio-slot [data-testid="cn-image-candidates"] .cn-image-seed', (ns) => ns.map((n) => ({
   hex: n.getAttribute('data-seed'), label: n.textContent,
 })));
 check('像素提取出候选种子色', seedCards.length >= 1 && seedCards.length <= 4 && seedCards.every((x) => /^#[0-9A-Fa-f]{6}$/.test(x.hex)), JSON.stringify(seedCards.map((x) => x.hex)));

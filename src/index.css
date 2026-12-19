@@ -317,3 +317,16 @@ body[data-backdrop="on"] .cn-side { background: color-mix(in srgb, var(--c-surfa
   .cn-topbar, .cn-side, .cn-mobile-toc, #cn-progress { display: none !important; }
   .cn-main { padding: 0; }
 }
+
+/* 致谢（hero 内精简版） */
+.cn-credits--slim{padding:16px 18px;margin:16px 0 0;border-radius:var(--c-shape-md,12px);background:var(--c-surface-highest);border:1px solid var(--c-outline-variant)}
+.cn-credits--slim .cn-credits-head{display:none}
+.cn-credits--slim .cn-credits-list{gap:8px}
+.cn-credits--slim .cn-mono{font-size:12px}
+/* 动手取色槽 */
+.cn-studio-slot{margin:18px 0 4px;padding:18px;border-radius:var(--c-shape-md,12px);background:var(--c-surface-container);border:1px solid var(--c-outline-variant)}
+.cn-slot-head .cn-eyebrow{display:block;margin-bottom:6px}
+.cn-slot-head h3{font-size:20px;line-height:28px;margin:0 0 6px;color:var(--c-on-surface)}
+.cn-slot-head p{margin:0 0 14px;font-size:14px;line-height:22px;color:var(--c-on-surface-variant)}
+.cn-studio-slot > .cn-image-studio{margin-bottom:6px}
+.cn-toc.jump .cn-toc-label{color:var(--c-primary)}
