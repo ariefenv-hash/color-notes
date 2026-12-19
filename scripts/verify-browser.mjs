@@ -58,22 +58,35 @@ const seedTag = await page.locator('.cn-seed-tag').innerText();
 check('种子标签同步', seedTag.trim().length > 0, seedTag.trim());
 
 console.log('4) 交互：变体 / 明暗');
-await page.locator('#s05 .cn-chips .cn-chip', { hasText: '炫彩' }).first().click().catch(() => {});
-await page.waitForTimeout(300);
+const variantBefore = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-tertiary').trim());
+await page.locator('#s05 .cn-chips .cn-chip', { hasText: '炫彩' }).first().click();
+await page.waitForTimeout(320);
+const variantAfter = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-tertiary').trim());
+check('变体切换改变 tertiary 色板', variantBefore !== variantAfter, `${variantBefore} → ${variantAfter}`);
 check('变体切换未报错', errors.length === 0, errors.join(' | '));
 const bgLight = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-await page.locator('.cn-topbar .cn-chip', { hasText: '夜读' }).click().catch(async () => {
-  await page.locator('.cn-topbar .cn-chip').last().click();
-});
+await page.locator('.cn-topbar .cn-chip', { hasText: '夜读' }).click();
 await page.waitForTimeout(400);
 const bgDark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 check('明暗切换改变 surface', bgLight !== bgDark, `${bgLight} → ${bgDark}`);
 
-console.log('5) 实验田组件实际渲染');
+console.log('5) 实验田组件实际渲染与交互');
 const sliders = await page.$$('#s05 [class*="touch-none"]');
 check('AospExpressiveSlider 渲染', sliders.length >= 1, `got ${sliders.length}`);
 const sw = await page.$$('#s05 [role="switch"], #s05 button[aria-checked]');
 check('AospExpressiveSwitch 渲染', sw.length >= 1, `got ${sw.length}`);
+const toneBefore = await page.locator('#s05 [role="slider"]').getAttribute('aria-valuenow');
+await page.locator('#s05 [role="slider"]').scrollIntoViewIfNeeded();
+const box = await page.locator('#s05 [role="slider"]').boundingBox();
+await page.mouse.click(box.x + box.width * 0.78, box.y + box.height / 2);
+await page.waitForTimeout(350);
+const toneAfter = await page.locator('#s05 [role="slider"]').getAttribute('aria-valuenow');
+check('滑块可拖动且 tone 提交', toneBefore !== toneAfter, `${toneBefore} → ${toneAfter}`);
+const ariaBefore = await page.locator('#s05 [role="switch"]').getAttribute('aria-checked');
+await page.locator('#s05 [role="switch"]').click();
+await page.waitForTimeout(350);
+const ariaAfter = await page.locator('#s05 [role="switch"]').getAttribute('aria-checked');
+check('开关组件可切换', ariaBefore !== ariaAfter, `${ariaBefore} → ${ariaAfter}`);
 
 console.log('6) 零外链 / 无报错');
 const externals = await page.evaluate(() => [...document.querySelectorAll('link[href],img[src],script[src]')]
