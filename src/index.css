@@ -86,10 +86,25 @@ button { font-family: var(--sans); }
 .cn-kicker { font-family: var(--sans); font-size: 11px; letter-spacing: .18em; color: var(--c-on-surface-variant); margin-bottom: 6px; }
 .cn-title { font-size: clamp(21px, 3.6vw, 29px); line-height: 1.5; margin: 0; letter-spacing: .02em; }
 .cn-section p { font-size: 16px; line-height: 2; margin: 0 0 16px; }
-.cn-section p.cn-lead { background: var(--c-secondary-container); color: var(--c-on-secondary-container);
-  border-left: 3px solid var(--c-secondary); border-radius: 0 var(--r-sm) var(--r-sm) 0; padding: 16px 20px; margin: 0 0 22px; }
+/* 章节导语 = M3 Filled Card（MDC 1.14.0 card/tokens.xml 真值，见 docs/AOSP样式考据.md）
+   container_color = colorSurfaceContainerHighest · shape = shapeAppearanceCornerMedium(12dp)
+   elevation = level0(0dp，无投影) · icon_size = 24dp · 正文 BodyLarge 16sp/24sp */
+.cn-section .cn-lead {
+  display: flex; align-items: flex-start; gap: 14px;
+  background: var(--c-surface-highest); color: var(--c-on-surface);
+  border-radius: 12px; box-shadow: none; border: 0;
+  padding: 16px 18px; margin: 0 0 22px;
+}
+.cn-lead-icon { flex: 0 0 24px; width: 24px; height: 24px; color: var(--c-on-surface-variant); margin-top: 2px; }
+.cn-lead-icon svg { display: block; width: 24px; height: 24px; }
+.cn-section .cn-lead-text { margin: 0; font-size: 16px; line-height: 24px; letter-spacing: .03125em; }
+.cn-section .cn-lead-text strong { color: var(--c-primary); }
 .cn-section p.cn-note { font-family: var(--sans); font-size: 12px; line-height: 1.85; color: var(--c-on-surface-variant); }
-.cn-section h3 { font-size: 17px; line-height: 1.6; margin: 30px 0 12px; padding-left: 12px; border-left: 3px solid var(--c-tertiary); }
+/* 小节标题 = M3 TitleMedium（16sp / 24sp / letterSpacing .009375），不再用竖线强调 */
+.cn-section h3 {
+  font-family: var(--sans); font-size: 16px; line-height: 24px; letter-spacing: .009375em;
+  font-weight: 600; color: var(--c-primary); margin: 30px 0 12px; padding: 0; border: 0;
+}
 .cn-section strong { font-weight: 700; }
 .cn-section em { font-style: normal; color: var(--c-primary); font-weight: 600; }
 .cn-section ul, .cn-section ol { padding-left: 22px; margin: 0 0 18px; }

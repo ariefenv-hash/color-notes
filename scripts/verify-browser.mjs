@@ -48,6 +48,31 @@ const toneHexes = await page.$$eval('.cn-tone-hex', (ns) => ns.map((n) => n.text
 check('13 个 tone 均有真实 HEX', toneHexes.length === 13 && toneHexes.every((h) => /^[0-9A-Fa-f]{6}$/.test(h)));
 check('四支色板表存在', (await page.$$('table tbody tr')).length >= 4);
 
+console.log('2b) AOSP Filled Card 导语（无浏览器默认竖线）');
+const leadInfo = await page.$$eval('.cn-lead', (ns) => ns.map((n) => {
+  const cs = getComputedStyle(n);
+  const svg = n.querySelector('.cn-lead-icon svg');
+  return {
+    borderLeft: cs.borderLeftWidth, radius: cs.borderTopLeftRadius, shadow: cs.boxShadow,
+    bg: cs.backgroundColor,
+    icon: svg ? [svg.getAttribute('width') || getComputedStyle(svg).width, svg.getAttribute('height') || getComputedStyle(svg).height] : null,
+    textLh: getComputedStyle(n.querySelector('.cn-lead-text')).lineHeight,
+  };
+}));
+check('7 个章节导语', leadInfo.length === 7, `got ${leadInfo.length}`);
+check('导语无竖线（border-left=0）', leadInfo.every((x) => x.borderLeft === '0px'), JSON.stringify(leadInfo.map((x) => x.borderLeft)));
+check('导语圆角 12px（shapeAppearanceCornerMedium）', leadInfo.every((x) => x.radius === '12px'), JSON.stringify(leadInfo.map((x) => x.radius)));
+check('导语无投影（elevation level0）', leadInfo.every((x) => x.shadow === 'none'), JSON.stringify(leadInfo.map((x) => x.shadow)));
+check('导语背景 = surfaceContainerHighest', await page.evaluate((bg) => {
+  const v = getComputedStyle(document.documentElement).getPropertyValue('--c-surface-highest').trim();
+  const probe = document.createElement('div'); probe.style.color = v; document.body.appendChild(probe);
+  const c = getComputedStyle(probe).color; probe.remove(); return c === bg;
+}, leadInfo[0].bg), `${leadInfo[0].bg}`);
+check('24dp 官方图标在位', leadInfo.every((x) => x.icon && ['24px','24'].includes(x.icon[0]) && ['24px','24'].includes(x.icon[1])), JSON.stringify(leadInfo.map((x) => x.icon)));
+check('正文行高 24px（BodyLarge）', leadInfo.every((x) => x.textLh === '24px'), JSON.stringify(leadInfo.map((x) => x.textLh)));
+const h3Borders = await page.$$eval('.cn-section h3', (ns) => ns.map((n) => getComputedStyle(n).borderLeftWidth));
+check('小节标题无竖线', h3Borders.length > 0 && h3Borders.every((b) => b === '0px'), JSON.stringify(h3Borders));
+
 console.log('3) 交互：换种子 → 整站重新取色');
 const before = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-primary').trim());
 await page.locator('.cn-swatch.is-pickable').nth(6).click();
@@ -65,10 +90,13 @@ const variantAfter = await page.evaluate(() => getComputedStyle(document.documen
 check('变体切换改变 tertiary 色板', variantBefore !== variantAfter, `${variantBefore} → ${variantAfter}`);
 check('变体切换未报错', errors.length === 0, errors.join(' | '));
 const bgLight = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const leadLight = await page.$eval('.cn-lead', (n) => getComputedStyle(n).backgroundColor);
 await page.locator('.cn-topbar .cn-chip', { hasText: '夜读' }).click();
 await page.waitForTimeout(400);
 const bgDark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const leadDark = await page.$eval('.cn-lead', (n) => getComputedStyle(n).backgroundColor);
 check('明暗切换改变 surface', bgLight !== bgDark, `${bgLight} → ${bgDark}`);
+check('导语容器色随主题切换', leadLight !== leadDark, `${leadLight} → ${leadDark}`);
 
 console.log('5) 实验田组件实际渲染与交互');
 const sliders = await page.$$('#s05 [class*="touch-none"]');

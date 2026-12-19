@@ -1,4 +1,5 @@
 import React from 'react';
+import { Palette } from '../drop-in';
 import { EVIDENCE_LABEL, type ColorRecord, type Evidence } from '../data/colors';
 import { hctOf, deltaE76, contrastOnWhite, fmt, hslOf } from '../lib/colorMath';
 
@@ -19,8 +20,22 @@ export function Section({ id, num, title, kicker, children }: {
   );
 }
 
-export function Lead({ children }: { children: React.ReactNode }) {
-  return <p className="cn-lead">{children}</p>;
+/**
+ * 章节导语 = M3 Filled Card（MDC 1.14.0 card/res/values/tokens.xml）
+ *  · m3_comp_filled_card_container_color   = ?attr/colorSurfaceContainerHighest
+ *  · m3_comp_filled_card_container_shape   = ?attr/shapeAppearanceCornerMedium → 12dp
+ *  · m3_comp_filled_card_container_elevation = level0 = 0dp
+ *  · m3_comp_filled_card_icon_size         = 24dp（官方 Material Symbols Rounded fill1）
+ * MDC 没有「Callout / Note」组件，故取最相近的 filled card 承载导语；
+ * 不使用浏览器默认的 blockquote 左边框 / 缩进样式。
+ */
+export function Lead({ children, icon = true }: { children: React.ReactNode; icon?: boolean }) {
+  return (
+    <div className="cn-lead">
+      {icon && <span className="cn-lead-icon"><Palette size={24} /></span>}
+      <p className="cn-lead-text">{children}</p>
+    </div>
+  );
 }
 
 export function Note({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
