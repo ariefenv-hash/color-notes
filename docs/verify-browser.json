@@ -1,0 +1,201 @@
+{
+  "total": 39,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "12 个讲解栏目",
+      "ok": true,
+      "detail": "got 12"
+    },
+    {
+      "name": "含整合篇 05",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "目录条目 12",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "额外整合篇标记 1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "WebGL2 可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "5 个 M3 角色变量已注入",
+      "ok": true,
+      "detail": "#006972 #F5FAFB #171D1E #9DF0FB #6F797A"
+    },
+    {
+      "name": "颜色不是写死的硬编码",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tone 阶梯 13 格",
+      "ok": true,
+      "detail": "got 13"
+    },
+    {
+      "name": "13 个 tone 均有真实 HEX",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "四支色板表存在",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "7 个章节导语",
+      "ok": true,
+      "detail": "got 7"
+    },
+    {
+      "name": "导语无竖线（border-left=0）",
+      "ok": true,
+      "detail": "[\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\"]"
+    },
+    {
+      "name": "导语圆角 12px（shapeAppearanceCornerMedium）",
+      "ok": true,
+      "detail": "[\"12px\",\"12px\",\"12px\",\"12px\",\"12px\",\"12px\",\"12px\"]"
+    },
+    {
+      "name": "导语无投影（elevation level0）",
+      "ok": true,
+      "detail": "[\"none\",\"none\",\"none\",\"none\",\"none\",\"none\",\"none\"]"
+    },
+    {
+      "name": "导语背景 = surfaceContainerHighest",
+      "ok": true,
+      "detail": "rgb(222, 228, 228)"
+    },
+    {
+      "name": "24dp 官方图标在位",
+      "ok": true,
+      "detail": "[[\"24\",\"24\"],[\"24\",\"24\"],[\"24\",\"24\"],[\"24\",\"24\"],[\"24\",\"24\"],[\"24\",\"24\"],[\"24\",\"24\"]]"
+    },
+    {
+      "name": "正文行高 24px（BodyLarge）",
+      "ok": true,
+      "detail": "[\"24px\",\"24px\",\"24px\",\"24px\",\"24px\",\"24px\",\"24px\"]"
+    },
+    {
+      "name": "小节标题无竖线",
+      "ok": true,
+      "detail": "[\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\"]"
+    },
+    {
+      "name": "primary 随种子变化",
+      "ok": true,
+      "detail": "#006972 → #565992"
+    },
+    {
+      "name": "种子标签同步",
+      "ok": true,
+      "detail": "navy"
+    },
+    {
+      "name": "变体切换改变 tertiary 色板",
+      "ok": true,
+      "detail": "#78536B → #675687"
+    },
+    {
+      "name": "变体切换未报错",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "明暗切换改变 surface",
+      "ok": true,
+      "detail": "rgb(253, 247, 255) → rgb(20, 18, 26)"
+    },
+    {
+      "name": "导语容器色随主题切换",
+      "ok": true,
+      "detail": "rgb(230, 224, 236) → rgb(54, 51, 60)"
+    },
+    {
+      "name": "AospExpressiveSlider 渲染",
+      "ok": true,
+      "detail": "got 1"
+    },
+    {
+      "name": "AospExpressiveSwitch 渲染",
+      "ok": true,
+      "detail": "got 1"
+    },
+    {
+      "name": "滑块可拖动且 tone 提交",
+      "ok": true,
+      "detail": "60 → 78"
+    },
+    {
+      "name": "开关组件可切换",
+      "ok": true,
+      "detail": "true → false"
+    },
+    {
+      "name": "页面零外部资源引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "请求失败 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "HTTP>=400 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pageerror 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "视口 360 无溢出",
+      "ok": true,
+      "detail": "scrollWidth=360"
+    },
+    {
+      "name": "视口 390 无溢出",
+      "ok": true,
+      "detail": "scrollWidth=390"
+    },
+    {
+      "name": "视口 480 无溢出",
+      "ok": true,
+      "detail": "scrollWidth=480"
+    },
+    {
+      "name": "视口 768 无溢出",
+      "ok": true,
+      "detail": "scrollWidth=768"
+    },
+    {
+      "name": "视口 1024 无溢出",
+      "ok": true,
+      "detail": "scrollWidth=1024"
+    },
+    {
+      "name": "视口 1440 无溢出",
+      "ok": true,
+      "detail": "scrollWidth=1440"
+    },
+    {
+      "name": "12 个锚点均存在",
+      "ok": true,
+      "detail": "got 12"
+    }
+  ]
+}
