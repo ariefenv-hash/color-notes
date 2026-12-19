@@ -6,6 +6,8 @@ import { Hct, hexFromArgb, THEME_STYLE_LABELS } from './drop-in';
 import { AospExpressiveSlider } from './drop-in';
 import { AospExpressiveSwitch } from './drop-in';
 import { VARIANTS, VARIANT_SHORT } from './theme';
+import { SchemeGallery } from './components/SchemeGallery';
+import { ImageSeedStudio } from './components/ImageSeedStudio';
 import type { SiteState } from './state';
 
 const WAVE = { r: 0.32, g: 0.45, b: 0.72, a: 0.22 };
@@ -60,6 +62,14 @@ export function S05({ st }: { st: SiteState }) {
           </div>
         </div>
       </Card>
+
+      <h3>社区的 10 色主题方案 · 四色预览圆</h3>
+      <p>同一个种子能派生出多少种「整套配色」？下面是社区与实验田第 43 轮同源的 10 色方案：前 4 项是 A17 ThemePicker 壁纸取色时给用户的四个选项，后 6 项是 MCU 生成器全量变体。每张卡的四色圆是 <span className="cn-mono">ColorProvider.kt</span> 四色映射的实时算法真值，点卡片即切换整站方案。</p>
+      <SchemeGallery st={st} />
+
+      <h3>从一张图片取色 · 模糊或压暗当背景</h3>
+      <p>动态取色的种子不只来自色卡或壁纸预设，也可以来自你自己上传的一张图。候选色由 MCU <span className="cn-mono">QuantizerWsmeans + Score.java</span> 从像素里评分排序得出；图片同时可以模糊、压暗后铺成全站背景，但<strong>背景不参与取色计算</strong>——关系层与坐标层依旧分开。</p>
+      <Card><ImageSeedStudio st={st} /></Card>
 
       <h3>tone 阶梯：同一支色板的 13 个真实落点</h3>
       <p>实验田的 <span className="cn-mono">TonalPalette</span> 用 HCT 固定色相与彩度，只让 tone 从 0 走到 100。下面是<em>由实验田 Hct.from() 现场算出</em>的 13 个 HEX，不是查表得来的示意值。</p>
@@ -146,6 +156,8 @@ export function S05({ st }: { st: SiteState }) {
         <KeyValue k="基准" v="AOSP android-17.0.0_r1 · SystemUI monet / Material Color Utilities" />
         <KeyValue k="变体标签" v="ThemePicker res/values-zh-rCN/strings.xml + MCU 全量变体" />
         <KeyValue k="组件" v="AospExpressiveSlider / AospExpressiveSwitch（实验田组件）" />
+        <KeyValue k="10 色方案" v="实验田第 43 轮归档 ≡ sandtrix-vite R11（A13 基线 4 + MCU 全量 6）" />
+        <KeyValue k="图片取色" v="drop-in/aosp/dynamicColor.ts · extractWallpaperSeeds（Score.java 精确实现）" />
         <Note style={{ marginTop: 10 }}>整章色值全部是运行时算法真值（A 层），与第 04 章公开复原色值（C 层）严格分开标注。</Note>
       </Card>
     </Section>

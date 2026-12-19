@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { applyThemeCssVars, makeTheme } from './theme';
 import type { ThemeVariant } from './drop-in';
 import { CSS_KEYWORDS, TRADITIONAL, WUXING } from './data/colors';
+import { Credits } from './components/Credits';
 import { S00, S01, S02, S03, S04 } from './sectionsA';
 import { S05, S06, S07, S08, S09, S10, SRef } from './sectionsB';
 import type { SiteState } from './state';
@@ -94,13 +95,14 @@ export default function App() {
               </a>
             </React.Fragment>
           ))}
-          <p className="cn-note" style={{ marginTop: 22 }}>主题 / 组件来自实验田 drop-in<br />取色由 buildM3Theme 现场生成<br />资料截止 2026 年 12 月</p>
+          <p className="cn-note" style={{ marginTop: 22 }}>设计语言致谢 Google 与 Material Design 团队<br />主题 / 组件来自实验田 drop-in<br />取色由 buildM3Theme 现场生成<br />资料截止 2026 年 12 月</p>
         </nav>
         <main className="cn-main"><div className="cn-wrap">
           <div className="cn-hero">
+            <Credits />
             <div className="cn-eyebrow">比较文化 · 色彩学 · 设计系统</div>
             <h1>色是关系，<br /><em>还是坐标</em></h1>
-            <p className="cn-deck">从「五色—五方」的宇宙配属，到光谱、色号与 HEX 的坐标化，再到实验田 M3E 的取色方案——一份能看、能量、能改的配色小课。</p>
+            <p className="cn-deck">从「五色—五方」的宇宙配属，到光谱、色号与 HEX 的坐标化，再到 Material 3 Expressive 的取色方案——一份能看、能量、能改的配色小课。</p>
             <div className="cn-meta">
               <span>12 个讲解栏目</span><span>含 1 个额外整合篇</span><span>28+ 个实际色值</span><span>零外部资源</span>
             </div>

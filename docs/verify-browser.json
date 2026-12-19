@@ -1,5 +1,5 @@
 {
-  "total": 54,
+  "total": 78,
   "failed": 0,
   "checks": [
     {
@@ -90,7 +90,7 @@
     {
       "name": "小节标题无竖线",
       "ok": true,
-      "detail": "[\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\"]"
+      "detail": "[\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\"]"
     },
     {
       "name": "12 个目录项",
@@ -266,6 +266,126 @@
       "name": "视口 1440 无溢出",
       "ok": true,
       "detail": "scrollWidth=1440"
+    },
+    {
+      "name": "致谢卡在 hero 内且先于标题",
+      "ok": true,
+      "detail": "{\"exists\":true,\"inHero\":true,\"beforeH1\":true,\"text\":\"致 谢 / CREDITS先感谢做设计语言的人01Google 与 Material Design 团队制作并开放了 Material 3 / Material 3 Expressive 这一整套设计语言，以及 A"
+    },
+    {
+      "name": "致谢先感谢 Google 与设计语言作者",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "致谢说明「重新扒文件 / 非官方网页版」",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "10 张社区方案卡",
+      "ok": true,
+      "detail": "got 10"
+    },
+    {
+      "name": "4 项 A13 基线 + 6 项 MCU 拓展",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "恰好 1 张选中",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "四色圆由 4 个真实 HEX 的 conic-gradient 构成",
+      "ok": true,
+      "detail": "#565992,#565992,#D3D2EB,#CB9EB9 | background: conic-gradient(rgb(86, 89, 146) 0deg, rgb(86, 89, 146) 90deg, rgb(86, 89, 146) 90deg, rg"
+    },
+    {
+      "name": "点方案卡切换整站取色",
+      "ok": true,
+      "detail": "#675687 → #804794"
+    },
+    {
+      "name": "content 卡选中态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "像素提取出候选种子色",
+      "ok": true,
+      "detail": "[\"#1D6FF2\",\"#EA403B\",\"#30AA51\",\"#FABD03\"]"
+    },
+    {
+      "name": "候选标注 Score #",
+      "ok": true,
+      "detail": "[\"Score #1#1D6FF2H 269° · C 69 ·\",\"Score #2#EA403BH 24° · C 84 · \",\"Score #3#30AA51H 150° · C 63 ·\",\"Score #4#FABD03H 86° · C 60 · \"]"
+    },
+    {
+      "name": "Score #1 自动成为整站种子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "上传后整站重新取色",
+      "ok": true,
+      "detail": "#4B53BC → #0058CB"
+    },
+    {
+      "name": "本地图片铺成背景（dataURL）",
+      "ok": true,
+      "detail": "{\"bg\":\"url(\\\"data:image/jpeg;base64,/9\",\"filter\":\"blur(18px)\",\"z\":\"0\",\"pos\":\"fixed\"}"
+    },
+    {
+      "name": "背景带 blur 且在内容之下",
+      "ok": true,
+      "detail": "{\"bg\":\"url(\\\"data:image/jpeg;base64,/9\",\"filter\":\"blur(18px)\",\"z\":\"0\",\"pos\":\"fixed\"}"
+    },
+    {
+      "name": "压暗叠层存在",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "背景状态同步到 body",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "正文区有 surface 垫底保证可读性",
+      "ok": true,
+      "detail": "color(srgb 0.980392 0.972549 1 / 0.76)"
+    },
+    {
+      "name": "模糊 / 压暗两个实验田滑条",
+      "ok": true,
+      "detail": "got 2"
+    },
+    {
+      "name": "压暗滑条可拖动并改变叠层",
+      "ok": true,
+      "detail": "rgba(2, 6, 23, 0.45) → rgba(2, 6, 23, 0.13)"
+    },
+    {
+      "name": "点候选色切换种子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "移除后背景与候选清零",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "移除后背景状态清零",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "上传过程零新增 http 请求",
+      "ok": true,
+      "detail": "ext=0 failed=0 bad=0"
     },
     {
       "name": "12 个锚点均存在",

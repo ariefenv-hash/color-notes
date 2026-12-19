@@ -85,4 +85,39 @@ assert.match(theme, /applyThemeCssVars/, 'theme must expose css var application'
 assert.match(b, /AospExpressiveSlider/, 'integrated chapter must use lab slider component');
 assert.match(b, /AospExpressiveSwitch/, 'integrated chapter must use lab switch component');
 
+console.log('7) 致谢前置 / 10 色方案 / 图片取色 / 社区副本…');
+const credits = read('src/components/Credits.tsx');
+assert.match(credits, /Google 与 Material Design 团队/, 'credit to the design-language authors');
+assert.match(credits, /重新扒文件，而不是用官方网页版/, 'transplant path stated');
+assert.match(credits, /不是官方页面/, 'not the official web build');
+assert.match(app, /<Credits \/>/, 'credits rendered');
+assert.ok(app.indexOf('<Credits />') < app.indexOf('cn-eyebrow'), 'credits precede hero content');
+assert.match(app, /设计语言致谢 Google/, 'sidebar attribution');
+const readme = read('README.md');
+assert.ok(readme.indexOf('## 致谢与溯源') < readme.indexOf('## 这是什么'), 'README credits precede project description');
+assert.ok(readme.indexOf('## 致谢与溯源') < readme.indexOf('继实验田'), 'README credits precede mention of our lab');
+const schemes = read('src/components/SchemeGallery.tsx');
+assert.equal((schemes.match(/\{ id: '/g) || []).length, 10, '10 community scheme variants');
+assert.equal((schemes.match(/group: 'a13' \}/g) || []).length, 4, '4 A13 baseline variants');
+assert.equal((schemes.match(/group: 'mcu' \}/g) || []).length, 6, '6 MCU variants');
+assert.match(schemes, /buildSchemePreviewColors\(/, 'four-color preview from real engine');
+assert.match(schemes, /conic-gradient/, 'four-quadrant preview ball');
+assert.match(b, /<SchemeGallery st=\{st\}/, 'gallery mounted in integrated chapter');
+const studio = read('src/components/ImageSeedStudio.tsx');
+assert.match(studio, /extractWallpaperSeeds/, 'MCU Score-based image seed extraction');
+assert.match(studio, /createPortal/, 'backdrop portal');
+assert.match(studio, /blur\(\$\{blur\}px\)/, 'blur control');
+assert.match(studio, /rgba\(2, 6, 23,/, 'dim overlay');
+assert.match(studio, /不.*上传到任何服务器|不会上传到任何服务器/, 'local-only image');
+assert.match(b, /<ImageSeedStudio st=\{st\}/, 'studio mounted in integrated chapter');
+assert.match(css, /#root \{ position: relative; z-index: 1; \}/, 'content above backdrop');
+assert.ok(exists('docs/图片取色与10方案考据.md'), 'provenance doc');
+const cDir = 'docs/reference/community-schemes';
+const cSums = read(`${cDir}/SHA256SUMS`).trim().split('\n');
+assert.equal(cSums.length, 3, '3 repository-description copies');
+for (const line of cSums) {
+  const [sha, name] = line.trim().split(/\s+/);
+  assert.equal(execFileSync('sha256sum', [`${cDir}/${name}`], { cwd: ROOT, encoding: 'utf8' }).split(' ')[0], sha, `sha mismatch ${name}`);
+}
+
 console.log('ALL CHECKS PASSED!');

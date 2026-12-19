@@ -177,6 +177,84 @@ for (const w of [360, 390, 480, 768, 1024, 1440]) {
   }
 }
 
+console.log('7b) 致谢前置 / 10 色方案 / 四色预览圆');
+const creditInfo = await page.evaluate(() => {
+  const c = document.querySelector('.cn-credits');
+  const hero = document.querySelector('.cn-hero');
+  const h1 = hero?.querySelector('h1');
+  return {
+    exists: !!c, inHero: !!hero && hero.contains(c),
+    beforeH1: !!(c && h1 && (c.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    text: c?.textContent || '',
+  };
+});
+check('致谢卡在 hero 内且先于标题', creditInfo.inHero && creditInfo.beforeH1, JSON.stringify(creditInfo).slice(0, 160));
+check('致谢先感谢 Google 与设计语言作者', /Google 与 Material Design 团队/.test(creditInfo.text) && /制作并开放了 Material 3/.test(creditInfo.text));
+check('致谢说明「重新扒文件 / 非官方网页版」', /重新扒文件，而不是用官方网页版/.test(creditInfo.text) && /不是官方页面/.test(creditInfo.text));
+const schemeCards = await page.$$('.cn-scheme');
+check('10 张社区方案卡', schemeCards.length === 10, `got ${schemeCards.length}`);
+const schemeInfo = await page.$$eval('.cn-scheme', (ns) => ns.map((n) => ({
+  variant: n.getAttribute('data-variant'), group: n.getAttribute('data-group'),
+  on: n.classList.contains('on'), ball: n.querySelector('.cn-scheme-ball').getAttribute('style') || '',
+  colors: n.querySelector('.cn-scheme-ball').getAttribute('data-colors') || '',
+})));
+check('4 项 A13 基线 + 6 项 MCU 拓展', schemeInfo.filter((x) => x.group === 'a13').length === 4 && schemeInfo.filter((x) => x.group === 'mcu').length === 6);
+check('恰好 1 张选中', schemeInfo.filter((x) => x.on).length === 1);
+check('四色圆由 4 个真实 HEX 的 conic-gradient 构成', schemeInfo.every((x) => {
+  const hex = x.colors.split(',').filter((h) => /^#[0-9a-fA-F]{6}$/.test(h));
+  const rgb = x.ball.match(/rgb\(/g) || [];
+  return x.ball.includes('conic-gradient') && hex.length === 4 && rgb.length >= 4;
+}), schemeInfo[0]?.colors + ' | ' + schemeInfo[0]?.ball.slice(0, 100));
+const beforeVariantSwitch = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-tertiary').trim());
+await page.locator('.cn-scheme[data-variant="content"]').click();
+await page.waitForTimeout(320);
+const afterVariantSwitch = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-tertiary').trim());
+check('点方案卡切换整站取色', beforeVariantSwitch !== afterVariantSwitch, `${beforeVariantSwitch} → ${afterVariantSwitch}`);
+check('content 卡选中态', await page.locator('.cn-scheme[data-variant="content"]').getAttribute('aria-pressed') === 'true');
+
+console.log('7c) 上传图片 → 候选取色 → 模糊/压暗背景');
+const beforeSeed = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-primary').trim());
+await page.locator('[data-testid="cn-image-input"]').setInputFiles('/data/workspace/color_site/test-wallpaper.png');
+await page.waitForFunction(() => document.querySelectorAll('[data-testid="cn-image-candidates"] .cn-image-seed').length > 0, null, { timeout: 20000 });
+const seedCards = await page.$$eval('[data-testid="cn-image-candidates"] .cn-image-seed', (ns) => ns.map((n) => ({
+  hex: n.getAttribute('data-seed'), label: n.textContent,
+})));
+check('像素提取出候选种子色', seedCards.length >= 1 && seedCards.length <= 4 && seedCards.every((x) => /^#[0-9A-Fa-f]{6}$/.test(x.hex)), JSON.stringify(seedCards.map((x) => x.hex)));
+check('候选标注 Score #', seedCards.every((x) => /Score #\d/.test(x.label)), JSON.stringify(seedCards.map((x) => x.label.slice(0, 30))));
+check('Score #1 自动成为整站种子', seedCards[0] && await page.locator('.cn-image-seed').first().getAttribute('class').then((c) => c.includes('on')));
+const afterSeed = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-primary').trim());
+check('上传后整站重新取色', beforeSeed !== afterSeed, `${beforeSeed} → ${afterSeed}`);
+const backdrop = await page.$eval('[data-testid="cn-backdrop"]', (n) => {
+  const cs = getComputedStyle(n);
+  return { bg: cs.backgroundImage.slice(0, 30), filter: cs.filter, z: cs.zIndex, pos: cs.position };
+});
+check('本地图片铺成背景（dataURL）', backdrop.bg.includes('data:image'), JSON.stringify(backdrop));
+check('背景带 blur 且在内容之下', /blur\(\d+px\)/.test(backdrop.filter) && backdrop.z === '0' && backdrop.pos === 'fixed', JSON.stringify(backdrop));
+check('压暗叠层存在', await page.$eval('.cn-backdrop-dim', (n) => getComputedStyle(n).backgroundColor.startsWith('rgba(')));
+check('背景状态同步到 body', await page.evaluate(() => document.body.dataset.backdrop) === 'on');
+const readable = await page.$eval('.cn-main', (n) => getComputedStyle(n).backgroundColor);
+check('正文区有 surface 垫底保证可读性', readable.startsWith('rgba(') || readable.startsWith('color('), readable);
+const imageSliders = await page.$$('.cn-image-sliders [role="slider"]');
+check('模糊 / 压暗两个实验田滑条', imageSliders.length === 2, `got ${imageSliders.length}`);
+const dimBefore = await page.$eval('.cn-backdrop-dim', (n) => getComputedStyle(n).backgroundColor);
+const dimSlider = imageSliders[1];
+await dimSlider.scrollIntoViewIfNeeded();
+const dbox = await dimSlider.boundingBox();
+await page.mouse.click(dbox.x + dbox.width * 0.15, dbox.y + dbox.height / 2);
+await page.waitForTimeout(300);
+const dimAfter = await page.$eval('.cn-backdrop-dim', (n) => getComputedStyle(n).backgroundColor);
+check('压暗滑条可拖动并改变叠层', dimBefore !== dimAfter, `${dimBefore} → ${dimAfter}`);
+if (seedCards.length > 1) {
+  await page.locator(`[data-seed="${seedCards[1].hex}"]`).click();
+  await page.waitForTimeout(260);
+  check('点候选色切换种子', await page.locator(`[data-seed="${seedCards[1].hex}"]`).getAttribute('class').then((c) => c.includes('on')));
+}
+await page.locator('.cn-image-row .cn-chip').click();
+await page.waitForTimeout(260);
+check('移除后背景与候选清零', (await page.$$('[data-testid="cn-backdrop"]')).length === 0 && (await page.$$('.cn-image-seed')).length === 0);
+check('移除后背景状态清零', await page.evaluate(() => document.body.dataset.backdrop) === 'off');
+check('上传过程零新增 http 请求', externals.length === 0 && failed.length === 0 && bad.length === 0, `ext=${externals.length} failed=${failed.length} bad=${bad.length}`);
+
 console.log('8) 目录跳转可达');
 await page.setViewportSize({ width: 1280, height: 900 });
 const anchors = await page.$$eval('.cn-side .cn-toc', (ns) => ns.map((n) => n.getAttribute('href')));
