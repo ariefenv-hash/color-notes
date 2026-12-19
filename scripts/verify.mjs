@@ -92,10 +92,25 @@ assert.match(credits, /重新扒文件，而不是用官方网页版/, 'transpla
 assert.match(credits, /不是官方页面/, 'not the official web build');
 assert.match(app, /<Credits \/>/, 'credits rendered');
 assert.ok(app.indexOf('<Credits />') < app.indexOf('cn-eyebrow'), 'credits precede hero content');
-assert.match(app, /data-credits-anchor/, 'credits anchor present');
-assert(/先感谢\s*Google|感谢\s*Google[\s\S]{0,40}设计语言/.test(app), 'credits precede experiment field');
+assert.match(credits, /data-credits-anchor/, 'credits anchor present');
+assert.match(credits, /HCT/, 'design language explained via HCT');
+assert.match(credits, /TonalPalette/, 'tonal palettes explained');
+assert.match(credits, /DynamicScheme/, 'dynamic scheme explained');
+assert.match(credits, /cn-credits-sum/, 'hinge foreshadowed in credits card');
+assert.equal((app.match(/cn-credits--slim/g) || []).length, 0, 'no duplicated slim credits');
+assert.equal((app.match(/<Credits \/>/g) || []).length, 1, 'exactly one credits render');
 assert.ok(/cn-studio-slot/.test(read('src/App.tsx')), 'try slot rendered in App shell');
 assert.ok(!/cn-section[^>]*>\s*<div className="cn-studio-slot/.test(read('src/App.tsx')), 'try slot is not nested inside a section');
+assert.match(app, /data-bridge/, 'hinge bridge rendered');
+assert.ok(app.indexOf('data-bridge') > app.indexOf('<Credits />'), 'bridge follows the design-language intro');
+assert.ok(app.indexOf('data-bridge') < app.indexOf('data-try-slot'), 'bridge precedes the try slot');
+const bridge = app.slice(app.indexOf('data-bridge'), app.indexOf('data-try-slot'));
+for (const n of ['柔和','鲜活','表现','清冽','单色','彩虹','保真','内容','果盘','CMF'])
+  assert.ok(bridge.includes(n), `scheme name ${n} present in hinge`);
+assert.equal((bridge.match(/<span>/g) || []).length, 4, '4-step narrative chain');
+assert.match(a, /刚才那 10 个方案名/, 'section 00 picks up the hinge');
+assert.match(b, /回到开头那套设计语言/, 'section 05 loops back to the intro');
+assert.ok(exists('docs/叙事衔接重排.md'), 'narrative restructure doc');
 const readme = read('README.md');
 assert.ok(readme.indexOf('## 致谢与溯源') < readme.indexOf('## 这是什么'), 'README credits precede project description');
 assert.ok(readme.indexOf('## 致谢与溯源') < readme.indexOf('继实验田'), 'README credits precede mention of our lab');

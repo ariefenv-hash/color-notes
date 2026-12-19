@@ -104,36 +104,28 @@ export default function App() {
         <main className="cn-main"><div className="cn-wrap">
           <div className="cn-hero">
             <Credits />
-            <div className="cn-eyebrow">比较文化 · 色彩学 · 设计系统</div>
+            <div className="cn-eyebrow">设计系统 · 色彩命名 · 比较文化</div>
             <h1>色是关系，<br /><em>还是坐标</em></h1>
-            <p className="cn-deck">从「五色—五方」的宇宙配属，到光谱、色号与 HEX 的坐标化，再到 Material 3 Expressive 的取色方案——一份能看、能量、能改的配色小课。</p>
+            <p className="cn-deck">一套把颜色算成坐标的设计语言，内部却仍用「柔和」「鲜活」「果盘」这类名字指认配色的关系。本站从这条缝隙进去，一路聊到「五色—五方」与光谱、色号、HEX 的分野——一份能看、能量、能改的配色小课。</p>
             <div className="cn-meta">
               <span>12 个讲解栏目</span><span>含 1 个额外整合篇</span><span>28+ 个实际色值</span><span>零外部资源</span>
             </div>
-            <div className="cn-credits cn-credits--slim" aria-label="致谢与溯源" data-credits-anchor>
-            <span className="cn-credits-kicker">致 谢 / CREDITS</span>
-            <ol className="cn-credits-list">
-              <li><span className="cn-credits-n">01</span><div>
-                <strong>先感谢 Google 与 Material Design 团队</strong>
-                <p>制作并开放了这一整套设计语言，以及 AOSP、MDC-Android、MCU 中可核查的源码真值。本站所有色值、token、组件形制与取色算法的依据都来自这套公开体系。</p>
-              </div></li>
-              <li><span className="cn-credits-n">02</span><div>
-                <strong>实验田做的是「重新扒文件」，不是套官方网页版</strong>
-                <p>把源码与资源逐份取回、按移植标准重新实现一遍，以此重新体验这套设计语言的实现过程。这里呈现的是那条路径上的成果，不是官方页面。</p>
-              </div></li>
-              <li><span className="cn-credits-n">03</span><div>
-                <strong>本站只是在其上加一层配色讲解</strong>
-                <p>主题与组件来自实验田 <span className="cn-mono">drop-in/</span>，取色由 <span className="cn-mono">buildM3Theme</span> 现场生成。功劳归设计语言与其作者，讲解若有偏差归本站。</p>
-              </div></li>
-            </ol>
+          <div className="cn-bridge" data-bridge aria-label="从设计语言到配色名称的引子">
+            <span className="cn-eyebrow">引 子 / THE HINGE</span>
+            <h3>10 个名字，没有一个指颜色</h3>
+            <p className="cn-bridge-names">柔和 · 鲜活 · 表现 · 清冽 · 单色 · 彩虹 · 保真 · 内容 · 果盘 · CMF</p>
+            <p>这是上面那套取色引擎的十套<strong>方案名</strong>。点「鲜活」，变的不是某个 HEX，而是主色彩度与五个角色的配法；叫「果盘」，只是把色相旋了 −50°。它们描述的是<strong>关系怎么摆</strong>，不是<strong>颜色是哪一个</strong>——和「天水碧」「月白」一样，名字后面并没有钉死一个色值。</p>
+            <p>于是这套以坐标著称的语言内部，仍留着一层「靠名字指关系」的用法。这一步把问题从「Google 怎么取色」翻成了「<em>名字到底在锚定什么</em>」；而问题一旦问出来，就不再只是设计系统内部的事：中文的物、时、境、材、工、礼制要回答它，西方的光谱、属性与编号也要回答它。下面 12 栏接的正是这一问。</p>
+            <p className="cn-bridge-chain"><span>坐标 · M3E 取色</span><i>→</i><span>名字仍指关系</span><i>→</i><span>中西命名锚点对照</span><i>→</i><span>第 05 章用取色方案收束</span></p>
           </div>
+
           <div className="cn-verdict">
               <div className="k">本站做法</div>
-              <p>每个色名都尽量找出<strong>可核查的实际颜色</strong>并标清证据等级；再用实验田取色引擎把它生成一套明暗可控的设计系统。关系层与坐标层并排摆着，差别自己看得见。</p>
+              <p>顺着上面那一问往下走：每个色名都尽量找出<strong>可核查的实际颜色</strong>并标清证据等级，再用实验田取色引擎把它生成一套明暗可控的设计系统。名字那一端与坐标那一端并排摆着，差别自己看得见。</p>
             </div>
           <div className="cn-studio-slot" aria-label="动手取色" data-try-slot>
             <div className="cn-slot-head"><span className="cn-eyebrow">动 手 取 色 / TRY IT</span><h3>换一个种子，整站重新取色</h3>
-              <p>下面三个入口任选：上传一张图让像素说话、挑一个社区 10 色方案、或直接点色卡。背景可模糊压暗，只作装饰，不参与取色。</p></div>
+              <p>点下面任一方案名，整站换的是<strong>取色规则</strong>而不是某个固定颜色——正好把引子那段话验一遍。也可以上传一张图让像素说话，或直接点色卡；背景可模糊压暗，只作装饰，不参与取色。</p></div>
             <ImageSeedStudio st={st} />
             <SchemeGallery st={st} />
           </div>

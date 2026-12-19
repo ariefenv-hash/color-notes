@@ -213,6 +213,32 @@ const afterVariantSwitch = await page.evaluate(() => getComputedStyle(document.d
 check('点方案卡切换整站取色', beforeVariantSwitch !== afterVariantSwitch, `${beforeVariantSwitch} → ${afterVariantSwitch}`);
 check('content 卡选中态', await page.locator('.cn-studio-slot .cn-scheme[data-variant="content"]').getAttribute('aria-pressed') === 'true');
 
+const hinge = await page.evaluate(() => {
+  const br = document.querySelector('[data-bridge]');
+  const credits = document.querySelector('.cn-credits');
+  const studio = document.querySelector('.cn-studio-slot');
+  const s00 = document.getElementById('s00');
+  const names = document.querySelector('.cn-bridge-names');
+  const chain = document.querySelectorAll('.cn-bridge-chain span');
+  return {
+    exists: !!br, text: br?.textContent || '',
+    names: names?.textContent || '', chain: chain.length,
+    afterCredits: !!(br && credits && (credits.compareDocumentPosition(br) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    beforeStudio: !!(br && studio && (br.compareDocumentPosition(studio) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    beforeS00: !!(br && s00 && (br.compareDocumentPosition(s00) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    dupCredits: document.querySelectorAll('.cn-credits').length,
+    bg: br ? getComputedStyle(br).backgroundColor : '',
+    radius: br ? getComputedStyle(br).borderRadius : '',
+    shadow: br ? getComputedStyle(br).boxShadow : '',
+  };
+});
+check('引子桥存在且只有一份致谢', hinge.exists && hinge.dupCredits === 1, `dup=${hinge.dupCredits}`);
+check('桥位于设计语言介绍之后、动手槽与 00 栏之前', hinge.afterCredits && hinge.beforeStudio && hinge.beforeS00);
+check('桥列出 10 套方案名', ['柔和','鲜活','表现','清冽','单色','彩虹','保真','内容','果盘','CMF'].every(n => hinge.names.includes(n)));
+check('桥含 4 段叙事链与「名字在锚定什么」', hinge.chain === 4 && /名字到底在锚定什么/.test(hinge.text));
+check('桥用 M3 Filled Card 口径（12dp / 无投影）', hinge.radius === '12px' && hinge.shadow === 'none', `${hinge.radius} ${hinge.shadow}`);
+check('设计语言介绍含 HCT / TonalPalette / DynamicScheme', ['HCT','TonalPalette','DynamicScheme'].every(k => creditInfo.text.includes(k)));
+
 console.log('7c) 上传图片 → 候选取色 → 模糊/压暗背景');
 const beforeSeed = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-primary').trim());
 await page.locator('.cn-studio-slot [data-testid="cn-image-input"]').setInputFiles('/data/workspace/color_site/test-wallpaper.png');
