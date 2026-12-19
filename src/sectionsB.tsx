@@ -7,6 +7,7 @@ import { AospExpressiveSlider } from './drop-in';
 import { AospExpressiveSwitch } from './drop-in';
 import { VARIANTS, VARIANT_SHORT } from './theme';
 import { SchemeGallery } from './components/SchemeGallery';
+import { FourColorPlatter } from './components/FourColorPlatter';
 import { ImageSeedStudio } from './components/ImageSeedStudio';
 import type { SiteState } from './state';
 
@@ -63,8 +64,9 @@ export function S05({ st }: { st: SiteState }) {
         </div>
       </Card>
 
-      <h3>社区的 10 色主题方案 · 四色预览圆</h3>
+      <h3>社区的 10 色主题方案 · 四色拼盘与预览圆</h3>
       <p>同一个种子能派生出多少种「整套配色」？下面是社区与实验田第 43 轮同源的 10 色方案：前 4 项是 A17 ThemePicker 壁纸取色时给用户的四个选项，后 6 项是 MCU 生成器全量变体。每张卡的四色圆是 <span className="cn-mono">ColorProvider.kt</span> 四色映射的实时算法真值，点卡片即切换整站方案。</p>
+      <FourColorPlatter st={st} size="sm" caption={false} />
       <SchemeGallery st={st} />
 
       <h3>从一张图片取色 · 模糊或压暗当背景</h3>

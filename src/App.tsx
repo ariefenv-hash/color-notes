@@ -5,6 +5,7 @@ import { CSS_KEYWORDS, TRADITIONAL, WUXING } from './data/colors';
 import { Credits } from './components/Credits';
 import { ImageSeedStudio } from './components/ImageSeedStudio';
 import { SchemeGallery } from './components/SchemeGallery';
+import { FourColorPlatter } from './components/FourColorPlatter';
 import { S00, S01, S02, S03, S04 } from './sectionsA';
 import { S05, S06, S07, S08, S09, S10, SRef } from './sectionsB';
 import type { SiteState } from './state';
@@ -114,6 +115,8 @@ export default function App() {
             <span className="cn-eyebrow">引 子 / THE HINGE</span>
             <h3>10 个名字，没有一个指颜色</h3>
             <p className="cn-bridge-names">柔和 · 鲜活 · 表现 · 清冽 · 单色 · 彩虹 · 保真 · 内容 · 果盘 · CMF</p>
+            <FourColorPlatter st={st} />
+            <p className="cn-platter-hint">这枚<strong>四色拼盘</strong>就是这套语言的样子：四格真实色值由取色引擎当场算出，外圈只是描边；换一套方案名，四格一起换算法，而不是把某一格钉成固定色号。</p>
             <p>这是上面那套取色引擎的十套<strong>方案名</strong>。点「鲜活」，变的不是某个 HEX，而是主色彩度与五个角色的配法；叫「果盘」，只是把色相旋了 −50°。它们描述的是<strong>关系怎么摆</strong>，不是<strong>颜色是哪一个</strong>——和「天水碧」「月白」一样，名字后面并没有钉死一个色值。</p>
             <p>于是这套以坐标著称的语言内部，仍留着一层「靠名字指关系」的用法。这一步把问题从「Google 怎么取色」翻成了「<em>名字到底在锚定什么</em>」；而问题一旦问出来，就不再只是设计系统内部的事：中文的物、时、境、材、工、礼制要回答它，西方的光谱、属性与编号也要回答它。下面 12 栏接的正是这一问。</p>
             <p className="cn-bridge-chain"><span>坐标 · M3E 取色</span><i>→</i><span>名字仍指关系</span><i>→</i><span>中西命名锚点对照</span><i>→</i><span>第 05 章用取色方案收束</span></p>

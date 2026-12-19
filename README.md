@@ -14,7 +14,7 @@
 ## 叙事衔接
 
 页首顺序：**介绍并致谢设计语言（M3E 的 HCT / TonalPalette / DynamicScheme）→ 引子（10 套方案名指关系不指色值）→ 本站做法 → 动手取色 → 12 栏探讨 → 第 05 章回到设计语言收束**。
-10 个方案名是桥而非色名：它们与「天水碧」「月白」同构，都不钉死 HEX，于是「名字在锚定什么」这一问自然越出设计系统。详见 `docs/叙事衔接重排.md`。
+10 个方案名是桥而非色名，桥内与第 05 章各有一枚「四色拼盘」样式（ColorOptionIconView 四象限 + 独立描边，与方案卡四色圆同源）：它们与「天水碧」「月白」同构，都不钉死 HEX，于是「名字在锚定什么」这一问自然越出设计系统。详见 `docs/叙事衔接重排.md`。
 
 ## 这是什么
 
@@ -88,7 +88,7 @@ docs/
   图片取色与10方案考据.md  图片取色与社区 10 色方案的依据与落法
   讲解设计说明.md       栏目结构、取舍与验收口径
   色值考据.md           C 层色值逐条出处与「同名异色」对照
-  verify-browser.json  78 项真浏览器验收的机器可读证据
+  verify-browser.json  90 项真浏览器验收的机器可读证据
   reference/mdc-1.14.0/  MDC 8 份真源副本（card/shape/elevation/typography/navigation/…）+ SHA256SUMS
   reference/community-schemes/  R11 / 第 43 轮 / imagePalette.ts 三份仓库描述副本 + SHA256SUMS
 scripts/

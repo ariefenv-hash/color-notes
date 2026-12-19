@@ -206,12 +206,37 @@ check('四色圆由 4 个真实 HEX 的 conic-gradient 构成', schemeInfo.every
   const rgb = x.ball.match(/rgb\(/g) || [];
   return x.ball.includes('conic-gradient') && hex.length === 4 && rgb.length >= 4;
 }), schemeInfo[0]?.colors + ' | ' + schemeInfo[0]?.ball.slice(0, 100));
+const platterBefore = await page.$eval('[data-bridge] [data-platter]', (n) => n.getAttribute('data-colors'));
 const beforeVariantSwitch = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-tertiary').trim());
 await page.locator('.cn-studio-slot .cn-scheme[data-variant="content"]').click();
 await page.waitForTimeout(320);
 const afterVariantSwitch = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-tertiary').trim());
 check('点方案卡切换整站取色', beforeVariantSwitch !== afterVariantSwitch, `${beforeVariantSwitch} → ${afterVariantSwitch}`);
 check('content 卡选中态', await page.locator('.cn-studio-slot .cn-scheme[data-variant="content"]').getAttribute('aria-pressed') === 'true');
+console.log('7d) 四色拼盘样式');
+const platterInfo = await page.evaluate(() => {
+  const hex2rgb = (h) => { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
+  return [...document.querySelectorAll('[data-platter]')].map((p) => {
+    const d = p.querySelector('.cn-platter'); const c = getComputedStyle(d);
+    const colors = (p.getAttribute('data-colors') || '').split(',');
+    return {
+      inBridge: !!p.closest('[data-bridge]'), inS05: !!p.closest('#s05'),
+      colors, bg: c.backgroundImage, border: c.borderTopWidth, borderColor: c.borderTopColor,
+      radius: c.borderTopLeftRadius, shadow: c.boxShadow,
+      labels: [...p.querySelectorAll('.cn-platter-q')].map((n) => n.textContent),
+      strokeIsFifth: colors.some((h) => hex2rgb(h) === c.borderTopColor),
+    };
+  });
+});
+check('四色拼盘两处：引子桥 + 第 05 章', platterInfo.length === 2 && platterInfo.some((x) => x.inBridge) && platterInfo.some((x) => x.inS05), `count=${platterInfo.length}`);
+check('拼盘 4 个真实 HEX 且 conic-gradient 四段', platterInfo.every((x) => x.colors.length === 4 && x.colors.every((h) => /^#[0-9a-fA-F]{6}$/.test(h)) && x.bg.includes('conic-gradient') && (x.bg.match(/deg/g) || []).length >= 8), JSON.stringify(platterInfo[0]?.colors));
+check('外圈 3px 独立描边、圆形、无投影、不是第五色', platterInfo.every((x) => x.border === '3px' && x.radius === '50%' && x.shadow === 'none' && !x.strokeIsFifth), JSON.stringify(platterInfo[0]?.borderColor));
+const bridgePlatter = platterInfo.find((x) => x.inBridge);
+check('四格 HEX 标注与 conic 段一致', bridgePlatter && bridgePlatter.labels.length === 4 && bridgePlatter.labels.every((l) => bridgePlatter.colors.includes('#' + l)), JSON.stringify(bridgePlatter?.labels));
+const contentCardColors = await page.locator('.cn-studio-slot .cn-scheme[data-variant="content"] .cn-scheme-ball').getAttribute('data-colors');
+check('拼盘与 content 方案卡四色同源', contentCardColors === bridgePlatter.colors.join(','), `${contentCardColors} | ${bridgePlatter.colors.join(',')}`);
+check('切换方案后拼盘四色改变', platterBefore !== bridgePlatter.colors.join(','), `${platterBefore} → ${bridgePlatter.colors.join(',')}`);
+
 
 const hinge = await page.evaluate(() => {
   const br = document.querySelector('[data-bridge]');
