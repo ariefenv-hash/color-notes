@@ -43,7 +43,7 @@ assert.equal(/https?:\/\//.test(css), false, 'index.css must not load external U
 assert.equal(/@\//.test(allSrc), false, 'no @/ alias in site source');
 assert.ok(allSrc.includes("from './drop-in'") || b.includes("from './drop-in'"), 'site must consume the drop-in package');
 
-console.log('5) AOSP 样式考据闭合…');
+console.log('5) AOSP 样式考据闭合 · 导语 / 目录选中态…');
 const leadCss = css.slice(css.indexOf('.cn-section .cn-lead'), css.indexOf('.cn-section p.cn-note'));
 assert.equal(/border-left/.test(leadCss), false, 'lead must not use blockquote-style border-left');
 assert.match(leadCss, /border-radius: 12px/, 'filled card shape = shapeAppearanceCornerMedium 12dp');
@@ -53,10 +53,26 @@ assert.match(leadCss, /border: 0/, 'filled card has no stroke');
 const bits = read('src/components/Bits.tsx');
 assert.match(bits, /<Palette size=\{24\}/, '24dp official Material Symbol icon');
 assert.match(bits, /m3_comp_filled_card_container_color/, 'token provenance in component comment');
+const tocCss = css.slice(css.indexOf('.cn-toc {'), css.indexOf('.cn-mobile-toc'));
+assert.equal(/border-left/.test(tocCss), false, 'toc must not use browser-default border-left');
+assert.match(tocCss, /height: 56px/, 'drawer active indicator 56dp');
+assert.match(tocCss, /border-radius: 9999px/, 'Corner.Full pill shape');
+assert.match(tocCss, /margin-inline: 12px/, 'm3_navigation_item_shape_inset_start/end');
+assert.match(tocCss, /padding-inline: 16px/, 'drawer item padding');
+assert.match(tocCss, /var\(--c-secondary-container\)/, 'active indicator = colorSecondaryContainer');
+assert.match(tocCss, /var\(--c-on-secondary-container\)/, 'active label = colorOnSecondaryContainer');
+assert.match(tocCss, /font-size: 14px; line-height: 20px/, 'label text type = LabelLarge');
+assert.match(css, /\.cn-toc-divider/, 'drawer-style divider as standalone element');
+assert.match(read('src/App.tsx'), /cn-toc-divider/, 'divider rendered in TOC');
+assert.match(read('src/App.tsx'), /aria-current/, 'current-location semantics');
+const navSrc = read('docs/reference/mdc-1.14.0/navigation_tokens.xml');
+assert.match(navSrc, /m3_comp_navigation_drawer_active_indicator_color">\?attr\/colorSecondaryContainer/);
+assert.match(navSrc, /ShapeAppearance\.M3\.Comp\.NavigationDrawer\.ActiveIndicator\.Shape" parent="ShapeAppearance\.M3\.Sys\.Shape\.Corner\.Full"/);
+assert.match(navSrc, /m3_comp_navigation_drawer_label_text_type">\?attr\/textAppearanceLabelLarge/);
 assert.ok(exists('docs/AOSP样式考据.md'), 'AOSP style research doc');
 const refDir = 'docs/reference/mdc-1.14.0';
 const sums = read(`${refDir}/SHA256SUMS`).trim().split('\n');
-assert.equal(sums.length, 5, '5 real-source copies');
+assert.equal(sums.length, 8, '8 real-source copies');
 for (const line of sums) {
   const [sha, name] = line.trim().split(/\s+/);
   assert.equal(execFileSync('sha256sum', [`${refDir}/${name}`], { cwd: ROOT, encoding: 'utf8' }).split(' ')[0], sha, `sha mismatch ${name}`);

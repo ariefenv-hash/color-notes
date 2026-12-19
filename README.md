@@ -63,11 +63,11 @@ src/
   App.tsx              壳 / 目录 / 进度
   drop-in/             实验田自包含包（原样复制，44 文件）
 docs/
-  AOSP样式考据.md     章节导语的 AOSP/MDC 真源考据
+  AOSP样式考据.md     导语 / 目录选中态的 AOSP/MDC 真源考据
   讲解设计说明.md       栏目结构、取舍与验收口径
   色值考据.md           C 层色值逐条出处与「同名异色」对照
-  verify-browser.json  39 项真浏览器验收的机器可读证据
-  reference/mdc-1.14.0/  MDC card/shape/elevation/typography 真源副本 + SHA256SUMS
+  verify-browser.json  54 项真浏览器验收的机器可读证据
+  reference/mdc-1.14.0/  MDC 8 份真源副本（card/shape/elevation/typography/navigation/…）+ SHA256SUMS
 scripts/
   verify.mjs           零依赖静态自检
   verify-browser.mjs   真浏览器验收
@@ -79,6 +79,7 @@ scripts/
 - 同一 HEX 在不同显色设备与配置文件下观感会有出入；本站数值用于对比演示。
 - ΔE76 用 CIE L*a*b*（D65）欧氏距离，与 `dynamicColor.ts` 的 `linearized` / 白点同口径；它是「可计算差值」，不等于「感知差异」的完整模型。
 - `drop-in/` 整体依赖 `react` / `react-dom` 与 Tailwind v4 原子类；本站已提供这两者，新项目按 `src/drop-in/README.md` 三步接入即可。
+- 侧栏目录选中态用 M3 **Navigation Drawer active indicator**（实验田 `NavigationDrawerDemo` 同款应用场景），56dp 高未 token 化、序号占 24dp 图标位属本站适配，见 `docs/AOSP样式考据.md`。
 - 导语用的是 M3 **Filled Card**（MDC 无 Callout 组件，属「相近」而非「直接对应」）；容器色/圆角/高程/图标尺寸/排版按 token 真值，内边距与图标色属本站布局决策。state layer 数值未在真源集中命中，未启用也未编造。
 - 母体报告的三张 matplotlib 图未搬入：本站改为可读、可交互、可核查的色卡与 ΔE 放大镜，避免位图在窄屏与深色下失真。
 

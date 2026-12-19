@@ -73,6 +73,42 @@ check('正文行高 24px（BodyLarge）', leadInfo.every((x) => x.textLh === '24
 const h3Borders = await page.$$eval('.cn-section h3', (ns) => ns.map((n) => getComputedStyle(n).borderLeftWidth));
 check('小节标题无竖线', h3Borders.length > 0 && h3Borders.every((b) => b === '0px'), JSON.stringify(h3Borders));
 
+console.log('2c) M3 Navigation Drawer 目录选中态（无浏览器默认竖线）');
+const tocInfo = await page.$$eval('.cn-toc', (ns) => ns.map((n) => {
+  const cs = getComputedStyle(n);
+  const num = n.querySelector('.cn-toc-num');
+  return {
+    active: n.classList.contains('active'),
+    borderLeft: cs.borderLeftWidth, radius: cs.borderTopLeftRadius,
+    height: cs.height, marginL: cs.marginLeft, marginR: cs.marginRight,
+    paddingL: cs.paddingLeft, bg: cs.backgroundColor, color: cs.color,
+    font: cs.fontSize + '/' + cs.lineHeight,
+    numBox: num ? [getComputedStyle(num).width, getComputedStyle(num).height] : null,
+    aria: n.getAttribute('aria-current'),
+  };
+}));
+check('12 个目录项', tocInfo.length === 12, `got ${tocInfo.length}`);
+check('目录项无竖线', tocInfo.every((x) => x.borderLeft === '0px'), JSON.stringify(tocInfo.map((x) => x.borderLeft)));
+check('指示条高 56dp', tocInfo.every((x) => x.height === '56px'), JSON.stringify(tocInfo.map((x) => x.height)));
+check('Corner.Full 胶囊', tocInfo.every((x) => x.radius === '9999px'), JSON.stringify(tocInfo.map((x) => x.radius)));
+check('item inset 12dp', tocInfo.every((x) => x.marginL === '12px' && x.marginR === '12px'));
+check('paddingInline 16dp', tocInfo.every((x) => x.paddingL === '16px'));
+check('24dp 图标位', tocInfo.every((x) => x.numBox && x.numBox[0] === '24px' && x.numBox[1] === '24px'));
+check('LabelLarge 14/20', tocInfo.every((x) => x.font === '14px/20px'));
+const act = tocInfo.find((x) => x.active);
+check('恰好 1 个 aria-current=location', tocInfo.filter((x) => x.aria === 'location').length === 1);
+const varColor = async (v) => page.evaluate((name) => {
+  const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const p = document.createElement('div'); p.style.color = val; document.body.appendChild(p);
+  const c = getComputedStyle(p).color; p.remove(); return c;
+}, v);
+check('active 容器 = colorSecondaryContainer', act && act.bg === await varColor('--c-secondary-container'), `${act?.bg} vs ${await varColor('--c-secondary-container')}`);
+check('active 文字 = colorOnSecondaryContainer', act && act.color === await varColor('--c-on-secondary-container'), `${act?.color} vs ${await varColor('--c-on-secondary-container')}`);
+const inactiveColor = await varColor('--c-on-surface-variant');
+check('inactive 文字 = colorOnSurfaceVariant', tocInfo.filter((x) => !x.active).every((x) => x.color === inactiveColor), inactiveColor);
+const div = await page.$$eval('.cn-toc-divider', (ns) => ns.map((n) => { const c = getComputedStyle(n); return { h: c.height, ml: c.marginLeft, mr: c.marginRight, bg: c.backgroundColor }; }));
+check('drawer 分隔线 1 条（8/28 inset）', div.length === 1 && div[0].h === '1px' && div[0].ml === '28px' && div[0].mr === '28px', JSON.stringify(div));
+
 console.log('3) 交互：换种子 → 整站重新取色');
 const before = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-primary').trim());
 await page.locator('.cn-swatch.is-pickable').nth(6).click();
@@ -91,12 +127,14 @@ check('变体切换改变 tertiary 色板', variantBefore !== variantAfter, `${v
 check('变体切换未报错', errors.length === 0, errors.join(' | '));
 const bgLight = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 const leadLight = await page.$eval('.cn-lead', (n) => getComputedStyle(n).backgroundColor);
+const tocLight = await page.$eval('.cn-toc.active', (n) => getComputedStyle(n).backgroundColor);
 await page.locator('.cn-topbar .cn-chip', { hasText: '夜读' }).click();
 await page.waitForTimeout(400);
 const bgDark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 const leadDark = await page.$eval('.cn-lead', (n) => getComputedStyle(n).backgroundColor);
 check('明暗切换改变 surface', bgLight !== bgDark, `${bgLight} → ${bgDark}`);
 check('导语容器色随主题切换', leadLight !== leadDark, `${leadLight} → ${leadDark}`);
+check('目录指示条随主题切换', tocLight !== await page.$eval('.cn-toc.active', (n) => getComputedStyle(n).backgroundColor), tocLight);
 
 console.log('5) 实验田组件实际渲染与交互');
 const sliders = await page.$$('#s05 [class*="touch-none"]');
@@ -131,6 +169,12 @@ for (const w of [360, 390, 480, 768, 1024, 1440]) {
   await page.waitForTimeout(180);
   const sw2 = await page.evaluate(() => document.documentElement.scrollWidth);
   check(`视口 ${w} 无溢出`, sw2 <= w + 1, `scrollWidth=${sw2}`);
+  if (w === 390) {
+    const chip = await page.$$eval('.cn-mobile-toc .cn-chip.on', (ns) => ns.map((n) => {
+      const c = getComputedStyle(n); return { bg: c.backgroundColor, color: c.color, border: c.borderTopWidth };
+    }));
+    check('移动端目录选中态 = secondaryContainer', chip.length === 1 && chip[0].bg === await varColor('--c-secondary-container') && chip[0].color === await varColor('--c-on-secondary-container'), JSON.stringify(chip));
+  }
 }
 
 console.log('8) 目录跳转可达');

@@ -1,5 +1,5 @@
 {
-  "total": 39,
+  "total": 54,
   "failed": 0,
   "checks": [
     {
@@ -93,6 +93,71 @@
       "detail": "[\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\"]"
     },
     {
+      "name": "12 个目录项",
+      "ok": true,
+      "detail": "got 12"
+    },
+    {
+      "name": "目录项无竖线",
+      "ok": true,
+      "detail": "[\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\",\"0px\"]"
+    },
+    {
+      "name": "指示条高 56dp",
+      "ok": true,
+      "detail": "[\"56px\",\"56px\",\"56px\",\"56px\",\"56px\",\"56px\",\"56px\",\"56px\",\"56px\",\"56px\",\"56px\",\"56px\"]"
+    },
+    {
+      "name": "Corner.Full 胶囊",
+      "ok": true,
+      "detail": "[\"9999px\",\"9999px\",\"9999px\",\"9999px\",\"9999px\",\"9999px\",\"9999px\",\"9999px\",\"9999px\",\"9999px\",\"9999px\",\"9999px\"]"
+    },
+    {
+      "name": "item inset 12dp",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "paddingInline 16dp",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "24dp 图标位",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "LabelLarge 14/20",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "恰好 1 个 aria-current=location",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "active 容器 = colorSecondaryContainer",
+      "ok": true,
+      "detail": "rgb(205, 231, 235) vs rgb(205, 231, 235)"
+    },
+    {
+      "name": "active 文字 = colorOnSecondaryContainer",
+      "ok": true,
+      "detail": "rgb(50, 75, 78) vs rgb(50, 75, 78)"
+    },
+    {
+      "name": "inactive 文字 = colorOnSurfaceVariant",
+      "ok": true,
+      "detail": "rgb(63, 72, 74)"
+    },
+    {
+      "name": "drawer 分隔线 1 条（8/28 inset）",
+      "ok": true,
+      "detail": "[{\"h\":\"1px\",\"ml\":\"28px\",\"mr\":\"28px\",\"bg\":\"rgb(190, 200, 202)\"}]"
+    },
+    {
       "name": "primary 随种子变化",
       "ok": true,
       "detail": "#006972 → #565992"
@@ -121,6 +186,11 @@
       "name": "导语容器色随主题切换",
       "ok": true,
       "detail": "rgb(230, 224, 236) → rgb(54, 51, 60)"
+    },
+    {
+      "name": "目录指示条随主题切换",
+      "ok": true,
+      "detail": "rgb(253, 215, 251)"
     },
     {
       "name": "AospExpressiveSlider 渲染",
@@ -171,6 +241,11 @@
       "name": "视口 390 无溢出",
       "ok": true,
       "detail": "scrollWidth=390"
+    },
+    {
+      "name": "移动端目录选中态 = secondaryContainer",
+      "ok": true,
+      "detail": "[{\"bg\":\"rgb(253, 215, 251)\",\"color\":\"rgb(89, 62, 90)\",\"border\":\"1px\"}]"
     },
     {
       "name": "视口 480 无溢出",

@@ -85,9 +85,14 @@ export default function App() {
         <nav className="cn-side" aria-label="目录">
           <h4>目 录 / CONTENTS</h4>
           {TOC.map((t) => (
-            <a key={t.id} href={`#${t.id}`} className={`cn-toc ${active === t.id ? 'active' : ''} ${t.extra ? 'is-extra' : ''}`}>
-              <span>{t.num}</span><span>{t.label}</span>
-            </a>
+            <React.Fragment key={t.id}>
+              {t.extra && <div className="cn-toc-divider" />}
+              <a href={`#${t.id}`} className={`cn-toc ${active === t.id ? 'active' : ''} ${t.extra ? 'is-extra' : ''}`}
+                aria-current={active === t.id ? 'location' : undefined}>
+                <span className="cn-toc-num">{t.num}</span>
+                <span className="cn-toc-label">{t.label}</span>
+              </a>
+            </React.Fragment>
           ))}
           <p className="cn-note" style={{ marginTop: 22 }}>主题 / 组件来自实验田 drop-in<br />取色由 buildM3Theme 现场生成<br />资料截止 2026 年 12 月</p>
         </nav>
