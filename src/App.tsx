@@ -110,7 +110,7 @@ export default function App() {
             <div className="cn-meta">
               <span>12 个讲解栏目</span><span>含 1 个额外整合篇</span><span>28+ 个实际色值</span><span>零外部资源</span>
             </div>
-            <div className="cn-credits cn-credits--slim" aria-label="致谢与溯源">
+            <div className="cn-credits cn-credits--slim" aria-label="致谢与溯源" data-credits-anchor>
             <span className="cn-credits-kicker">致 谢 / CREDITS</span>
             <ol className="cn-credits-list">
               <li><span className="cn-credits-n">01</span><div>
@@ -131,7 +131,7 @@ export default function App() {
               <div className="k">本站做法</div>
               <p>每个色名都尽量找出<strong>可核查的实际颜色</strong>并标清证据等级；再用实验田取色引擎把它生成一套明暗可控的设计系统。关系层与坐标层并排摆着，差别自己看得见。</p>
             </div>
-          <div className="cn-studio-slot" aria-label="动手取色">
+          <div className="cn-studio-slot" aria-label="动手取色" data-try-slot>
             <div className="cn-slot-head"><span className="cn-eyebrow">动 手 取 色 / TRY IT</span><h3>换一个种子，整站重新取色</h3>
               <p>下面三个入口任选：上传一张图让像素说话、挑一个社区 10 色方案、或直接点色卡。背景可模糊压暗，只作装饰，不参与取色。</p></div>
             <ImageSeedStudio st={st} />

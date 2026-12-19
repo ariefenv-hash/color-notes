@@ -92,7 +92,10 @@ assert.match(credits, /重新扒文件，而不是用官方网页版/, 'transpla
 assert.match(credits, /不是官方页面/, 'not the official web build');
 assert.match(app, /<Credits \/>/, 'credits rendered');
 assert.ok(app.indexOf('<Credits />') < app.indexOf('cn-eyebrow'), 'credits precede hero content');
-assert.match(app, /设计语言致谢 Google/, 'sidebar attribution');
+assert.match(app, /data-credits-anchor/, 'credits anchor present');
+assert(/先感谢\s*Google|感谢\s*Google[\s\S]{0,40}设计语言/.test(app), 'credits precede experiment field');
+assert.ok(/cn-studio-slot/.test(read('src/App.tsx')), 'try slot rendered in App shell');
+assert.ok(!/cn-section[^>]*>\s*<div className="cn-studio-slot/.test(read('src/App.tsx')), 'try slot is not nested inside a section');
 const readme = read('README.md');
 assert.ok(readme.indexOf('## 致谢与溯源') < readme.indexOf('## 这是什么'), 'README credits precede project description');
 assert.ok(readme.indexOf('## 致谢与溯源') < readme.indexOf('继实验田'), 'README credits precede mention of our lab');
