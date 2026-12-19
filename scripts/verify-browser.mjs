@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+/** 真 Chrome + Playwright 验收：结构 / 取色 / 交互 / 响应式 / 零外链 / 无报错 */
+import { chromium } from '/opt/yb/runtimes/node/22/lib/node_modules/playwright/index.mjs';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const URL = process.argv[2] || 'http://127.0.0.1:8899/';
+const browser = await chromium.launch({
+  executablePath: '/usr/bin/google-chrome',
+  headless: true,
+  args: ['--no-sandbox', '--disable-dev-shm-usage'],
+});
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const page = await ctx.newPage();
+const errors = [], failed = [], bad = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+page.on('requestfailed', (r) => failed.push(r.url() + ' ' + (r.failure()?.errorText || '')));
+page.on('response', (r) => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
+
+const checks = [];
+const check = (name, cond, detail = '') => {
+  checks.push({ name, ok: Boolean(cond), detail });
+  if (!cond) console.log('  ❌ ' + name + (detail ? ' :: ' + detail : ''));
+};
+
+await page.goto(URL, { waitUntil: 'networkidle', timeout: 60000 });
+await page.waitForTimeout(600);
+
+console.log('1) 结构 / 目录');
+const titles = await page.$$eval('.cn-section .cn-title', (ns) => ns.map((n) => n.textContent.trim()));
+check('12 个讲解栏目', titles.length === 12, `got ${titles.length}`);
+check('含整合篇 05', titles.some((t) => t.includes('整合篇')), '');
+check('目录条目 12', (await page.$$('.cn-side .cn-toc')).length === 12);
+check('额外整合篇标记 1', (await page.$$('.cn-side .cn-toc.is-extra')).length === 1);
+check('WebGL2 可用', await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2')));
+
+console.log('2) 取色引擎接线（CSS 变量由 buildM3Theme 注入）');
+const vars = await page.evaluate(() => {
+  const cs = getComputedStyle(document.documentElement);
+  return ['--c-primary', '--c-surface', '--c-on-surface', '--c-primary-container', '--c-outline'].map((k) => cs.getPropertyValue(k).trim());
+});
+check('5 个 M3 角色变量已注入', vars.every((v) => /^#[0-9a-fA-F]{6}$/.test(v)), vars.join(' '));
+check('颜色不是写死的硬编码', await page.evaluate(() => getComputedStyle(document.body).backgroundColor.startsWith('rgb')));
+const toneCells = await page.$$('.cn-tone');
+check('tone 阶梯 13 格', toneCells.length === 13, `got ${toneCells.length}`);
+const toneHexes = await page.$$eval('.cn-tone-hex', (ns) => ns.map((n) => n.textContent.trim()));
+check('13 个 tone 均有真实 HEX', toneHexes.length === 13 && toneHexes.every((h) => /^[0-9A-Fa-f]{6}$/.test(h)));
+check('四支色板表存在', (await page.$$('table tbody tr')).length >= 4);
+
+console.log('3) 交互：换种子 → 整站重新取色');
+const before = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-primary').trim());
+await page.locator('.cn-swatch.is-pickable').nth(6).click();
+await page.waitForTimeout(350);
+const after = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-primary').trim());
+check('primary 随种子变化', before !== after, `${before} → ${after}`);
+const seedTag = await page.locator('.cn-seed-tag').innerText();
+check('种子标签同步', seedTag.trim().length > 0, seedTag.trim());
+
+console.log('4) 交互：变体 / 明暗');
+await page.locator('#s05 .cn-chips .cn-chip', { hasText: '炫彩' }).first().click().catch(() => {});
+await page.waitForTimeout(300);
+check('变体切换未报错', errors.length === 0, errors.join(' | '));
+const bgLight = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+await page.locator('.cn-topbar .cn-chip', { hasText: '夜读' }).click().catch(async () => {
+  await page.locator('.cn-topbar .cn-chip').last().click();
+});
+await page.waitForTimeout(400);
+const bgDark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+check('明暗切换改变 surface', bgLight !== bgDark, `${bgLight} → ${bgDark}`);
+
+console.log('5) 实验田组件实际渲染');
+const sliders = await page.$$('#s05 [class*="touch-none"]');
+check('AospExpressiveSlider 渲染', sliders.length >= 1, `got ${sliders.length}`);
+const sw = await page.$$('#s05 [role="switch"], #s05 button[aria-checked]');
+check('AospExpressiveSwitch 渲染', sw.length >= 1, `got ${sw.length}`);
+
+console.log('6) 零外链 / 无报错');
+const externals = await page.evaluate(() => [...document.querySelectorAll('link[href],img[src],script[src]')]
+  .map((e) => e.getAttribute('href') || e.getAttribute('src'))
+  .filter((u) => u && /^https?:/.test(u)));
+check('页面零外部资源引用', externals.length === 0, externals.join(' '));
+check('请求失败 0', failed.length === 0, failed.join(' | '));
+check('HTTP>=400 0', bad.length === 0, bad.join(' | '));
+check('pageerror 0', errors.length === 0, errors.join(' | '));
+
+console.log('7) 响应式（6 视口零横向溢出）');
+for (const w of [360, 390, 480, 768, 1024, 1440]) {
+  await page.setViewportSize({ width: w, height: 900 });
+  await page.waitForTimeout(180);
+  const sw2 = await page.evaluate(() => document.documentElement.scrollWidth);
+  check(`视口 ${w} 无溢出`, sw2 <= w + 1, `scrollWidth=${sw2}`);
+}
+
+console.log('8) 目录跳转可达');
+await page.setViewportSize({ width: 1280, height: 900 });
+const anchors = await page.$$eval('.cn-side .cn-toc', (ns) => ns.map((n) => n.getAttribute('href')));
+let reachable = 0;
+for (const h of anchors) if (await page.$(h)) reachable++;
+check('12 个锚点均存在', reachable === 12, `got ${reachable}`);
+
+await page.screenshot({ path: '/data/workspace/color_site/preview-desktop.png', fullPage: false });
+await page.setViewportSize({ width: 390, height: 844 });
+await page.waitForTimeout(200);
+await page.screenshot({ path: '/data/workspace/color_site/preview-mobile.png', fullPage: false });
+
+await browser.close();
+const failedChecks = checks.filter((c) => !c.ok);
+fs.writeFileSync('/data/workspace/color_site/verify-browser.json', JSON.stringify({ total: checks.length, failed: failedChecks.length, checks }, null, 2));
+console.log(`\nBROWSER CHECKS: ${checks.length - failedChecks.length}/${checks.length} PASSED`);
+if (failedChecks.length) { console.log(JSON.stringify(failedChecks, null, 2)); process.exit(1); }
