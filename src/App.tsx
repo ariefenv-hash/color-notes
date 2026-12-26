@@ -1,159 +1,439 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { applyThemeCssVars, makeTheme } from './theme';
-import type { ThemeVariant } from './drop-in';
-import { CSS_KEYWORDS, TRADITIONAL, WUXING } from './data/colors';
-import { Credits } from './components/Credits';
-import { ImageSeedStudio } from './components/ImageSeedStudio';
-import { SchemeGallery } from './components/SchemeGallery';
-import { FourColorPlatter } from './components/FourColorPlatter';
-import { S00, S01, S02, S03, S04 } from './sectionsA';
-import { S05, S06, S07, S08, S09, S10, SRef } from './sectionsB';
-import type { SiteState } from './state';
-
-const TOC: { id: string; num: string; label: string; extra?: boolean; jump?: boolean }[] = [
-  { id: 'top', num: '§', label: '致谢与动手取色', jump: true },
-  { id: 's00', num: '00', label: '两份色卡' },
-  { id: 's01', num: '01', label: '问题的重设' },
-  { id: 's02', num: '02', label: '五色—五方' },
-  { id: 's03', num: '03', label: '取象比类' },
-  { id: 's04', num: '04', label: '色值考据台' },
-  { id: 's05', num: '05', label: '整合篇 · 取色', extra: true },
-  { id: 's06', num: '06', label: '结构对照' },
-  { id: 's07', num: '07', label: '内在精神' },
-  { id: 's08', num: '08', label: '参照系' },
-  { id: 's09', num: '09', label: '当代转向' },
-  { id: 's10', num: '10', label: '结论' },
-  { id: 'sref', num: '附', label: '色值来源' },
-];
-
-function seedNameOf(hex: string): string {
-  const hit = [...TRADITIONAL, ...CSS_KEYWORDS, ...WUXING].find((c) => c.hex.toLowerCase() === hex.toLowerCase());
-  return hit ? hit.name : '自定义种子';
-}
+import { Moon, Sun } from 'lucide-react';
+import {
+  ColorSpecVersion,
+  ContrastLevel,
+  SCHEME_VARIANTS,
+  SchemeVariant,
+  applyM3ThemeToDocument,
+  buildM3Theme,
+} from './aosp/dynamicScheme';
+import { argbFromHex, hexToRgbaTuple } from './aosp/colorUtils';
+import { Hct } from './aosp/hct';
+import { AospRippleSurface } from './aosp/components/AospRippleSurface';
+import { MaterialButtonGroup } from './aosp/components/MaterialButtonGroup';
+import {
+  CHAPTER_NAV,
+  COORDINATE_COLORS,
+  FIVE_ELEMENTS,
+  TRADITIONAL_COLORS,
+} from './data/colorArchive';
+import { SchemePlatter } from './components/ColorPrimitives';
+import {
+  Chapter00,
+  Chapter01,
+  Chapter02,
+  Chapter03,
+  Chapter04,
+  Chapter06,
+  Chapter07,
+  Chapter08,
+  Chapter09,
+  Chapter10,
+  ChapterRef,
+} from './components/MonographChapters';
+import { Chapter05Lab } from './components/Chapter05Lab';
 
 export default function App() {
-  const [seed, setSeedRaw] = useState('#5AA4AE');
-  const [variant, setVariant] = useState<ThemeVariant>('tonal_spot');
-  const [dark, setDark] = useState(false);
-  const [active, setActive] = useState('s00');
-  const [progress, setProgress] = useState(0);
+  const [seedHex, setSeedHex] = useState('#5AA4AE');
+  const [variant, setVariant] = useState<SchemeVariant>('tonal_spot');
+  const [specVersion, setSpecVersion] = useState<ColorSpecVersion>('2025');
+  const [contrastLevel, setContrastLevel] = useState<ContrastLevel>(0);
+  const [isDark, setIsDark] = useState(false);
+  const [activeSection, setActiveSection] = useState('hero');
+  const [scrollPct, setScrollPct] = useState(0);
 
-  const theme = useMemo(() => makeTheme(seed, variant, dark), [seed, variant, dark]);
-  const lightTheme = useMemo(() => makeTheme(seed, variant, false), [seed, variant]);
-  const darkTheme = useMemo(() => makeTheme(seed, variant, true), [seed, variant]);
+  const theme = useMemo(
+    () => buildM3Theme(seedHex, variant, isDark, specVersion, contrastLevel),
+    [seedHex, variant, isDark, specVersion, contrastLevel]
+  );
 
-  useEffect(() => { applyThemeCssVars(theme); }, [theme]);
+  const lightTheme = useMemo(
+    () => buildM3Theme(seedHex, variant, false, specVersion, contrastLevel),
+    [seedHex, variant, specVersion, contrastLevel]
+  );
+
+  const darkTheme = useMemo(
+    () => buildM3Theme(seedHex, variant, true, specVersion, contrastLevel),
+    [seedHex, variant, specVersion, contrastLevel]
+  );
 
   useEffect(() => {
-    const obs = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
-    }, { rootMargin: '-88px 0px -70% 0px', threshold: 0 });
-    TOC.forEach((t) => { const el = document.getElementById(t.id); if (el) obs.observe(el); });
-    return () => obs.disconnect();
-  }, []);
+    applyM3ThemeToDocument(theme);
+  }, [theme]);
 
   useEffect(() => {
     const onScroll = () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0);
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollPct(total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const setSeed = (hex: string) => setSeedRaw(hex.toUpperCase());
-  const st: SiteState = {
-    seed, setSeed, seedName: seedNameOf(seed), variant, setVariant, dark, setDark,
-    theme, lightTheme, darkTheme,
-  };
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: '-96px 0px -65% 0px', threshold: 0 }
+    );
+    CHAPTER_NAV.forEach((item) => {
+      const el = document.getElementById(item.id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
 
-  const go = (id: string) => {
+  const seedName = useMemo(() => {
+    const found = [...TRADITIONAL_COLORS, ...COORDINATE_COLORS, ...FIVE_ELEMENTS].find(
+      (c) => c.hex.toLowerCase() === seedHex.toLowerCase()
+    );
+    return found ? found.name : '自定义取色种子';
+  }, [seedHex]);
+
+  const seedHct = useMemo(() => Hct.fromInt(argbFromHex(seedHex)), [seedHex]);
+
+  const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <>
-      <div id="cn-progress" style={{ width: `${progress}%` }} />
-      <header className="cn-topbar">
-        <div className="cn-brand">色名与色值 · 配色小课<small>继实验田之后 · 专注配色的设计知识小馆</small></div>
-        <span className="cn-seed-tag" title="当前整站取色种子">
-          <i className="cn-seed-dot" style={{ background: seed }} />{st.seedName}
-        </span>
-        <button className="cn-chip" onClick={() => setDark(!dark)} aria-label="切换明暗">{dark ? '日读' : '夜读'}</button>
-      </header>
-      <div className="cn-mobile-toc" aria-label="栏目快捷跳转">
-        {TOC.map((t) => <button key={t.id} className={`cn-chip ${active === t.id ? 'on' : ''}`} onClick={() => go(t.id)}>{t.jump ? '↑' : t.num} {t.label}</button>)}
-      </div>
-      <div className="cn-layout">
-        <nav className="cn-side" aria-label="目录">
-          <h4>目 录 / CONTENTS</h4>
-          {TOC.map((t) => (
-            <React.Fragment key={t.id}>
-              {t.jump && <div className="cn-toc-divider" />}
-              {t.extra && <div className="cn-toc-divider" />}
-              <a href={`#${t.id}`} className={`cn-toc ${active === t.id ? 'active' : ''} ${t.extra ? 'is-extra' : ''}`}
-                aria-current={active === t.id ? 'location' : undefined}>
-                <span className="cn-toc-num">{t.num}</span>
-                <span className="cn-toc-label">{t.label}</span>
+    <div className="min-h-screen bg-[var(--c-surface)] text-[var(--c-on-surface)]">
+      {/* Hairline Reading Progress */}
+      <div
+        aria-hidden="true"
+        className="fixed left-0 top-0 z-50 h-[2.5px] bg-[var(--c-primary)] transition-[width] duration-75"
+        style={{ width: `${scrollPct}%` }}
+      />
+
+      {/* Strict 3-Zone Top Navigation Bar */}
+      <header
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--c-surface) 88%, transparent)',
+          borderColor: 'var(--c-outline-variant)',
+        }}
+        className="sticky top-0 z-40 border-b backdrop-blur-md"
+      >
+        <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-8 px-5 sm:px-8">
+          {/* Zone 1: Single-line Wordmark */}
+          <a
+            href="#hero"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo('hero');
+            }}
+            className="font-editorial whitespace-nowrap shrink-0 text-lg font-semibold tracking-tight text-[var(--c-on-surface)]"
+          >
+            色名与色值
+          </a>
+
+          {/* Zone 2: 5 Concise Single-Line Nav Links */}
+          <nav
+            aria-label="主导航"
+            className="hidden items-center gap-7 text-sm font-medium text-[var(--c-on-surface-variant)] md:flex"
+          >
+            {[
+              { id: 's00', label: '两份色卡' },
+              { id: 's04', label: '色值考据' },
+              { id: 's05', label: 'AOSP 取色' },
+              { id: 's06', label: '结构对照' },
+              { id: 'sref', label: '出处口径' },
+            ].map((link) => (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo(link.id);
+                }}
+                className={`whitespace-nowrap shrink-0 transition-colors hover:text-[var(--c-primary)] ${
+                  activeSection === link.id ? 'font-semibold text-[var(--c-primary)]' : ''
+                }`}
+              >
+                {link.label}
               </a>
-            </React.Fragment>
-          ))}
-          <p className="cn-note" style={{ marginTop: 22 }}>主题 / 组件来自实验田 drop-in<br />取色由 buildM3Theme 现场生成<br />资料截止 2026 年 12 月</p>
-        </nav>
-        <main className="cn-main"><div className="cn-wrap">
-          <div className="cn-hero">
-            <Credits />
-            <div className="cn-eyebrow">设计系统 · 色彩命名 · 比较文化</div>
-            <h1>色是关系，<br /><em>还是坐标</em></h1>
-            <p className="cn-deck">一套把颜色算成坐标的设计语言，内部却仍用「柔和」「鲜活」「果盘」这类名字指认配色的关系。本站从这条缝隙进去，一路聊到「五色—五方」与光谱、色号、HEX 的分野——一份能看、能量、能改的配色小课。</p>
-            <div className="cn-meta">
-              <span>12 个讲解栏目</span><span>含 1 个额外整合篇</span><span>28+ 个实际色值</span><span>零外部资源</span>
-            </div>
-          <div className="cn-bridge" data-bridge aria-label="从设计语言到配色名称的引子">
-            <span className="cn-eyebrow">引 子 / THE HINGE</span>
-            <h3>10 个名字，没有一个指颜色</h3>
-            <p className="cn-bridge-names">柔和 · 鲜活 · 表现 · 清冽 · 单色 · 彩虹 · 保真 · 内容 · 果盘 · CMF</p>
-            <FourColorPlatter st={st} />
-            <p className="cn-platter-hint">这枚<strong>四色拼盘</strong>就是这套语言的样子：四格真实色值由取色引擎当场算出，外圈只是描边；换一套方案名，四格一起换算法，而不是把某一格钉成固定色号。</p>
-            <p>这是上面那套取色引擎的十套<strong>方案名</strong>。点「鲜活」，变的不是某个 HEX，而是主色彩度与五个角色的配法；叫「果盘」，只是把色相旋了 −50°。它们描述的是<strong>关系怎么摆</strong>，不是<strong>颜色是哪一个</strong>——和「天水碧」「月白」一样，名字后面并没有钉死一个色值。</p>
-            <p>于是这套以坐标著称的语言内部，仍留着一层「靠名字指关系」的用法。这一步把问题从「Google 怎么取色」翻成了「<em>名字到底在锚定什么</em>」；而问题一旦问出来，就不再只是设计系统内部的事：中文的物、时、境、材、工、礼制要回答它，西方的光谱、属性与编号也要回答它。下面 12 栏接的正是这一问。</p>
-            <p className="cn-bridge-chain"><span>坐标 · M3E 取色</span><i>→</i><span>名字仍指关系</span><i>→</i><span>中西命名锚点对照</span><i>→</i><span>第 05 章用取色方案收束</span></p>
-          </div>
+            ))}
+          </nav>
 
-          <div className="cn-verdict">
-              <div className="k">本站做法</div>
-              <p>顺着上面那一问往下走：每个色名都尽量找出<strong>可核查的实际颜色</strong>并标清证据等级，再用实验田取色引擎把它生成一套明暗可控的设计系统。名字那一端与坐标那一端并排摆着，差别自己看得见。</p>
-            </div>
-          <div className="cn-studio-slot" aria-label="动手取色" data-try-slot>
-            <div className="cn-slot-head"><span className="cn-eyebrow">动 手 取 色 / TRY IT</span><h3>换一个种子，整站重新取色</h3>
-              <p>点下面任一方案名，整站换的是<strong>取色规则</strong>而不是某个固定颜色——正好把引子那段话验一遍。也可以上传一张图让像素说话，或直接点色卡；背景可模糊压暗，只作装饰，不参与取色。</p></div>
-            <ImageSeedStudio st={st} />
-            <SchemeGallery st={st} />
-          </div>
-          </div>
+          {/* Zone 3: 1 Primary Action */}
+          <AospRippleSurface
+            role="button"
+            tabIndex={0}
+            ariaLabel={isDark ? '切换至浅色阅读模式' : '切换至深色阅读模式'}
+            onClick={() => setIsDark((d) => !d)}
+            color={hexToRgbaTuple(theme.onPrimary, 0.24)}
+            maskRadius={999}
+            style={{
+              backgroundColor: theme.primary,
+              color: theme.onPrimary,
+            }}
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-xs font-semibold whitespace-nowrap"
+          >
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              <span>{isDark ? '日读模式' : '夜读模式'}</span>
+            </span>
+          </AospRippleSurface>
+        </div>
+      </header>
 
-          <S00 st={st} />
-          <S01 />
-          <S02 />
-          <S03 st={st} />
-          <S04 st={st} />
-          <S05 st={st} />
-          <S06 />
-          <S07 st={st} />
-          <S08 />
-          <S09 />
-          <S10 st={st} />
-          <SRef />
-
-          <footer className="cn-footer">
-            色名与色值 · 配色小课 —— 以《中外色彩命名体系与精神内核比较报告》为切入点重做讲解，第 05 章为本站新增的额外整合篇。<br />
-            主题与交互组件来自实验田 md3e-try 的 drop-in 自包含包；整站取色由 AOSP 17 / MCU 逐值移植的 dynamicColor.ts 现场生成。<br />
-            C 层色值为公开复原／整理值（当代再编码，非古代色值实证）；D 层为示意值。同一 HEX 在不同设备上观感会有出入，正式印刷请以实物打样为准。
-          </footer>
-        </div></main>
+      {/* Mobile Compact Chapter Strip */}
+      <div
+        aria-label="章节快速跳转"
+        style={{
+          backgroundColor: 'var(--c-surface-low)',
+          borderColor: 'var(--c-outline-variant)',
+        }}
+        className="flex gap-1.5 overflow-x-auto border-b px-4 py-2 lg:hidden"
+      >
+        {CHAPTER_NAV.map((item) => {
+          const active = activeSection === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => scrollTo(item.id)}
+              style={{
+                backgroundColor: active ? theme.primary : 'transparent',
+                color: active ? theme.onPrimary : 'var(--c-on-surface-variant)',
+              }}
+              className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors"
+            >
+              {item.num} {item.label}
+            </button>
+          );
+        })}
       </div>
-    </>
+
+      {/* Main 2-Column Editorial Layout (1380px container) */}
+      <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-10 px-5 py-8 sm:px-8 lg:grid-cols-12 lg:py-12">
+        {/* Desktop Sidebar TOC */}
+        <aside className="hidden lg:col-span-3 lg:block">
+          <div className="sticky top-24 space-y-6">
+            <div>
+              <div className="mb-3 text-xs font-semibold tracking-wider text-[var(--c-on-surface-variant)]">
+                专论目录 · CONTENTS
+              </div>
+              <nav aria-label="章节目录" className="space-y-1">
+                {CHAPTER_NAV.map((item) => {
+                  const active = activeSection === item.id;
+                  return (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollTo(item.id);
+                      }}
+                      style={{
+                        backgroundColor: active ? 'var(--c-primary-container)' : 'transparent',
+                        color: active ? 'var(--c-on-primary-container)' : 'var(--c-on-surface-variant)',
+                      }}
+                      className={`flex items-baseline gap-3 rounded-xl px-3 py-2 text-[13px] transition-colors hover:text-[var(--c-on-surface)] ${
+                        item.extra ? 'font-semibold' : ''
+                      }`}
+                    >
+                      <span className="w-5 shrink-0 font-mono text-xs opacity-75">{item.num}</span>
+                      <span className="truncate">{item.label}</span>
+                    </a>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div
+              style={{
+                backgroundColor: 'var(--c-surface-low)',
+                borderColor: 'var(--c-outline-variant)',
+              }}
+              className="space-y-2 rounded-2xl border p-4 text-xs"
+            >
+              <div className="text-[var(--c-on-surface-variant)]">当前实时驱动种子</div>
+              <div className="flex items-center gap-2.5">
+                <span
+                  className="h-6 w-6 shrink-0 rounded-lg border border-black/15 dark:border-white/20"
+                  style={{ backgroundColor: seedHex }}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-[var(--c-on-surface)]">{seedName}</div>
+                  <div className="font-mono text-[11px] tabular-nums text-[var(--c-on-surface-variant)]">
+                    {seedHex} · Spec {specVersion}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => scrollTo('s05')}
+                className="pt-1 text-left font-medium text-[var(--c-primary)] underline-offset-4 hover:underline"
+              >
+                前往第 05 章 AOSP 控制台 →
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Content Column */}
+        <main className="min-w-0 lg:col-span-9">
+          {/* Hero & Interactive Hinge */}
+          <section id="hero" className="scroll-mt-24 pb-10">
+            {/* 致谢与溯源：写在一切「本站」叙述之前 */}
+            <div
+              style={{ backgroundColor: 'var(--c-surface-low)', borderColor: 'var(--c-outline-variant)' }}
+              className="mb-8 rounded-3xl border p-5 text-sm leading-[1.85] text-[var(--c-on-surface-variant)] sm:p-6"
+            >
+              <div className="mb-2 text-xs font-semibold tracking-wide text-[var(--c-primary)]">致谢与溯源 · 写在一切之前</div>
+              <p>
+                <strong className="text-[var(--c-on-surface)]">首先感谢 Google 与 Material Design 团队</strong>制作并开放了
+                Material 3 / Material 3 Expressive 这一整套设计语言：HCT 感知色彩坐标、TonalPalette tone 阶梯、
+                DynamicScheme 五角色与 AOSP、MDC-Android、Material Color Utilities 中可核查的源码与资源真值。
+                本页所有色值、token、组件形制与取色算法的依据都来自这套公开体系。
+              </p>
+              <p className="mt-2">
+                关于移植路径：实验田（<span className="font-mono">md3e-try</span>）并没有使用官方成品网页组件，
+                而是把 AOSP 源码、MDC 资源与 MCU 算法逐份取回、按移植标准重新实现了一遍——
+                以「重新扒文件而不用官方网页版」的方式，重新体验了这套设计语言的实现过程。
+              </p>
+              <p className="mt-2">
+                <strong className="text-[var(--c-on-surface)]">本站</strong>只是在上述成果之上加一层关于配色的讲解：
+                由这套设计语言引出十个不指颜色的方案名，再顺着「名字在锚定什么」进入中西配色名称的探讨。
+                功劳归设计语言与其作者，讲解若有偏差归本站。
+              </p>
+            </div>
+
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-[var(--c-on-surface-variant)]">
+              <span>设计系统</span>
+              <span aria-hidden="true">·</span>
+              <span>中外色彩命名</span>
+              <span aria-hidden="true">·</span>
+              <span>AOSP Material 3 Expressive 工程移植</span>
+            </div>
+
+            <h1 className="font-editorial text-4xl font-bold leading-[1.18] tracking-tight text-[var(--c-on-surface)] sm:text-5xl">
+              色是关系，还是坐标？
+            </h1>
+
+            <p className="mt-4 max-w-3xl text-base leading-[1.85] text-[var(--c-on-surface-variant)] sm:text-[17px]">
+              现代设计引擎早已能把任何颜色算成精密的感知坐标，可它内部给取色方案起的名字——「柔和」「鲜活」「表现」「果盘」——却没有一个指向固定波长或 HEX。本专论顺着这条缝隙切入，从「五色—五方」与古典构词法一路考据到 CIE / W3C 坐标化阶梯，并在第 05 章以最新版 Android AOSP 动态取色与 Expressive 组件完成工程收束。
+            </p>
+
+            {/* Unified Hinge + Live Platter Studio */}
+            <div
+              style={{
+                backgroundColor: 'var(--c-surface-low)',
+                borderColor: 'var(--c-outline-variant)',
+              }}
+              className="mt-8 grid grid-cols-1 gap-6 rounded-3xl border p-6 lg:grid-cols-12"
+            >
+              <div className="space-y-4 lg:col-span-7">
+                <div className="text-xs font-semibold tracking-wide text-[var(--c-primary)]">
+                  引子 · 十个不指颜色的名字
+                </div>
+                <h2 className="font-editorial text-xl font-semibold text-[var(--c-on-surface)]">
+                  切换的不是某个 HEX，而是五支色板的关系规则
+                </h2>
+                <p className="text-sm leading-relaxed text-[var(--c-on-surface-variant)]">
+                  点击右侧或下方的方案名，整页配色由 AOSP <span className="font-mono">ColorSpec{specVersion}</span> 引擎现场重算。选「鲜活」，改变的是主辅色相与彩度倍率；选「果盘」，则是将主色逆向旋转 −50°。它们在坐标系统顶端重新复活了「名指关系」的古老智慧。
+                </p>
+
+                <MaterialButtonGroup
+                  ariaLabel="快速切换 ThemePicker 核心方案"
+                  theme={theme}
+                  size="sm"
+                  value={variant}
+                  onChange={setVariant}
+                  options={SCHEME_VARIANTS.slice(0, 4).map((v) => ({
+                    id: v.id,
+                    label: `${v.name} · ${v.englishName}`,
+                  }))}
+                />
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 font-mono text-xs tabular-nums text-[var(--c-on-surface-variant)]">
+                  <span>当前种子：{seedName} {seedHex}</span>
+                  <span>
+                    H {Math.round(seedHct.hue)}° · C {seedHct.chroma.toFixed(1)} · T {Math.round(seedHct.tone)}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  backgroundColor: 'var(--c-surface-lowest)',
+                  borderColor: 'var(--c-outline-variant)',
+                }}
+                className="flex flex-col justify-center rounded-2xl border p-5 lg:col-span-5"
+              >
+                <SchemePlatter
+                  seedHex={seedHex}
+                  variant={variant}
+                  isDark={isDark}
+                  specVersion={specVersion}
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Chapters 00 - 10 + Appendix */}
+          <Chapter00
+            seedHex={seedHex}
+            seedName={seedName}
+            setSeed={(hex) => setSeedHex(hex.toUpperCase())}
+            theme={theme}
+          />
+          <Chapter01 />
+          <Chapter02 />
+          <Chapter03
+            seedHex={seedHex}
+            seedName={seedName}
+            setSeed={(hex) => setSeedHex(hex.toUpperCase())}
+            theme={theme}
+          />
+          <Chapter04
+            seedHex={seedHex}
+            seedName={seedName}
+            setSeed={(hex) => setSeedHex(hex.toUpperCase())}
+            theme={theme}
+          />
+          <Chapter05Lab
+            seedHex={seedHex}
+            seedName={seedName}
+            setSeed={(hex) => setSeedHex(hex.toUpperCase())}
+            variant={variant}
+            setVariant={setVariant}
+            specVersion={specVersion}
+            setSpecVersion={setSpecVersion}
+            contrastLevel={contrastLevel}
+            setContrastLevel={setContrastLevel}
+            isDark={isDark}
+            setDark={setIsDark}
+            theme={theme}
+            lightTheme={lightTheme}
+            darkTheme={darkTheme}
+          />
+          <Chapter06 />
+          <Chapter07 seedHex={seedHex} />
+          <Chapter08 />
+          <Chapter09 />
+          <Chapter10 seedName={seedName} seedHex={seedHex} />
+          <ChapterRef />
+
+          <footer className="mt-6 border-t border-[var(--c-outline-variant)]/50 pt-8 pb-12 text-xs leading-relaxed text-[var(--c-on-surface-variant)]">
+            <p>
+              色名与色值 · 配色小课 — 从中外色彩命名比较到 AOSP Material 3 Expressive 动态取色与组件移植。
+            </p>
+            <p className="mt-1">
+              整站色彩系统由 HCT / ColorSpec2025 / SchemeCmf 现场生成；C 层传统色值属当代再编码参照，D 层仅作结构示意，正式印刷请以实物打样为准。
+            </p>
+          </footer>
+        </main>
+      </div>
+    </div>
   );
 }
