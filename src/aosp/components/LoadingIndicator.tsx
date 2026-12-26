@@ -17,9 +17,9 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
   size = 56,
   onShapeChange,
 }) => {
-  const [pathD, setPathD] = useState(() =>
-    morphShapeToSvgPath(EXPRESSIVE_LOADING_SHAPES[0], EXPRESSIVE_LOADING_SHAPES[0], 0, 48)
-  );
+  // 几何由实验田逐值 Morph 序列生成（src/drop-in/aosp/materialShapes.ts），
+  // morphFraction = 形状索引 + 段内进度，与 MDC AnimatorDelegate 的 650ms/形一致。
+  const [pathD, setPathD] = useState(() => morphShapeToSvgPath(0, 48));
   const [rotation, setRotation] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const rafRef = useRef<number | null>(null);
@@ -39,7 +39,6 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
       const elapsed = now - startRef.current;
       const continuous = elapsed / stepMs;
       const idx = Math.floor(continuous) % totalShapes;
-      const nextIdx = (idx + 1) % totalShapes;
       const localT = continuous - Math.floor(continuous);
       // Expressive spring-like easing
       const eased =
@@ -47,14 +46,7 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
           ? 4 * localT * localT * localT
           : 1 - Math.pow(-2 * localT + 2, 3) / 2;
 
-      setPathD(
-        morphShapeToSvgPath(
-          EXPRESSIVE_LOADING_SHAPES[idx],
-          EXPRESSIVE_LOADING_SHAPES[nextIdx],
-          eased,
-          48
-        )
-      );
+      setPathD(morphShapeToSvgPath(idx + eased, 48));
       setRotation((elapsed * 0.055) % 360);
       setActiveIndex(idx);
       rafRef.current = requestAnimationFrame(tick);

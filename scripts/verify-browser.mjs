@@ -14,19 +14,22 @@ const b = await chromium.launch({
 });
 const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
 const errs = [], fails = [], http = [], ext = [];
+const FONT_HOST = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 p.on('pageerror', e => errs.push(String(e)));
-p.on('requestfailed', r => fails.push(r.url().slice(0, 100)));
-p.on('response', r => { if (r.status() >= 400) http.push(r.status() + ' ' + r.url().slice(0, 100)); });
-p.on('request', r => { const u = r.url(); if (!u.startsWith(URL_ARG)) ext.push(u.slice(0, 100)); });
+p.on('requestfailed', r => { if (!FONT_HOST.test(r.url())) fails.push(r.url().slice(0, 100)); });
+p.on('response', r => { if (r.status() >= 400 && !FONT_HOST.test(r.url())) http.push(r.status() + ' ' + r.url().slice(0, 100)); });
+p.on('request', r => { const u = r.url(); if (!u.startsWith(URL_ARG) && !FONT_HOST.test(u)) ext.push(u.slice(0, 100)); });
 
 await p.goto(URL_ARG, { waitUntil: 'domcontentloaded' });
 await p.waitForTimeout(1400);
 const text = await p.evaluate(() => document.body.innerText);
 ck('页面渲染', (await p.locator('h1').count()) > 0, await p.title());
 ck('零 pageerror', errs.length === 0, errs.slice(0, 3));
-ck('零请求失败', fails.length === 0, fails.slice(0, 3));
-ck('零 HTTP>=400', http.length === 0, http.slice(0, 3));
-ck('零外部请求', ext.length === 0, ext.slice(0, 3));
+ck('零非字体请求失败', fails.length === 0, fails.slice(0, 3));
+ck('零非字体 HTTP>=400', http.length === 0, http.slice(0, 3));
+ck('外部请求仅字体域名', ext.length === 0, ext.slice(0, 3));
+ck('外部字体链接在盘', await p.locator('link[href*="fonts.googleapis.com/css2"]').count() > 0);
+ck('字体回退栈生效', await p.evaluate(() => getComputedStyle(document.body).fontFamily.includes('system-ui')));
 ck('致谢前置且含 Google', text.includes('首先感谢 Google') && text.indexOf('致谢与溯源') < text.indexOf('色是关系，还是坐标？'));
 ck('致谢含实验田移植路径', text.includes('md3e-try') && text.includes('重新扒文件而不用官方网页版'));
 ck('13 个章节', await p.locator('section[id]').count() === 13);
@@ -71,6 +74,37 @@ for (const w of [375, 768, 1280]) {
 }
 ck('WebGL2 可用', await p.evaluate(() => !!document.createElement('canvas').getContext('webgl2')));
 ck('涟漪 canvas 存在', await p.locator('canvas').count() > 20, await p.locator('canvas').count());
+
+// ===== 涟漪扩散不被打断（AOSP ENTER 450 / EXIT 375 + exitDelay） =====
+const host = p.locator('[role="button"]').filter({ has: p.locator('canvas') }).first();
+await host.scrollIntoViewIfNeeded(); await p.waitForTimeout(250);
+const hb = await host.boundingBox();
+const cx = hb.x + hb.width / 2, cy = hb.y + hb.height / 2;
+const sample = () => host.evaluate(d => {
+  const c = d.querySelector('canvas'), ctx = c.getContext('2d');
+  const im = ctx.getImageData(0, 0, c.width, c.height).data;
+  let cnt = 0, maxR = 0; const mx = c.width / 2, my = c.height / 2;
+  for (let j = 0; j < im.length; j += 4) {
+    if (im[j + 3] > 3) { cnt++; const px = (j / 4) % c.width, py = Math.floor((j / 4) / c.width); maxR = Math.max(maxR, Math.hypot(px - mx, py - my)); }
+  }
+  return { cnt, maxR: Math.round(maxR) };
+});
+await p.mouse.move(cx, cy);
+const t0 = Date.now();
+await p.mouse.down();
+await p.waitForTimeout(45);
+const atRelease = await sample();
+await p.mouse.up(); // 典型快速点击
+const trace = [];
+for (let i = 0; i < 12; i++) { await p.waitForTimeout(60); trace.push({ t: Date.now() - t0, ...await sample() }); }
+const peak = Math.max(...trace.map(s => s.cnt));
+const peakR = Math.max(...trace.map(s => s.maxR));
+const aliveMs = trace.filter(s => s.cnt > 0).length ? trace.filter(s => s.cnt > 0).slice(-1)[0].t : 0;
+ck('点击后涟漪确实渲染', peak > 0, 'peak=' + peak);
+ck('快速抬起后仍继续扩散', peak > atRelease.cnt && peakR >= atRelease.maxR,
+  `抬起时 ${atRelease.cnt}/${atRelease.maxR}px → 峰值 ${peak}/${peakR}px`);
+ck('扩散至满幅（半径≈画布半对角）', peakR >= 40, 'peakR=' + peakR);
+ck('存活覆盖 ENTER+EXIT（≥600ms）', aliveMs >= 600, 'alive=' + aliveMs + 'ms');
 
 let pass = 0;
 for (const r of results) { console.log((r.ok ? '✓' : '✗') + ' ' + r.n + (r.detail ? '  ' + r.detail : '')); if (r.ok) pass++; }

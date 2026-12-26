@@ -44,27 +44,29 @@
 | 滑块 | 4dp→2dp 竖柄 / 6dp leading space / 4dp stop / XS·M·L 句柄 44·44·68 / compact-xs 32 / 标签 83·117ms / rAF 命令式跟手 | 已对齐；撤销自创 80·120·150ms transition 与逐 pointermove 重渲 |
 | 开关 | 52×32dp 轨道 / 16·24·28dp thumb / 40×40 状态层 / `ExpressiveMotionTokens` 弹簧 800·0.6 | 已对齐；撤销自创 620/36 |
 | 按钮组 / 分裂按钮 / 浮动工具栏 | 2dp 间距、8→4→50% / 4→12→50% 圆角 morph、64dp 高 | 一致 |
-| 涟漪 / 形变加载器 | WebGL2 GLSL ES 3.00、七形 24 段三次贝塞尔 | 同契约的独立实现，**非逐值复制** |
+| 涟漪引擎 / GLSL | `RippleEngine.ts` ENTER 450 / EXIT 375、`exitDelayMs` 补满扩散、三套逐值 shader | **逐值复制**，`src/drop-in/aosp/RippleEngine.ts`；`src/aosp/shaders.ts` 只做别名重导出 |
+| 形变几何 | `MaterialShapes.java` + `Morph.asCubics()` 七形序列 | **逐值复制**，`src/drop-in/aosp/materialShapes.ts`；`src/aosp/materialShapes.ts` 只补中文标签与 viewBox 缩放 |
 
-如实留口：本版 `materialShapes.ts` / `shaders.ts` 是重写近似实现，几何与时序按契约对齐，但不等同于实验田 58888 B 的 `materialShapes.ts` 逐值移植；这一层是「实现方案绕道、视觉逼近」的取舍，不宣称逐像素一致。
+**「网页能做的直接逐值复制」**：实验田 `drop-in/` 全套 44 文件已原样放进 `src/drop-in/`（`SHA256SUMS` 可逐项复核）。涟漪时序与着色器、Morph 几何、插值器、弹簧一律由这份副本负责，站点 `src/aosp/shaders.ts` / `materialShapes.ts` 只保留别名与元数据，**不再有自写近似实现**。上一版「渲染出空 canvas」「涟漪扩散被打断」两个问题随这次替换一并消失。
 
 ## 运行
 
 ```bash
 npm install --registry=https://mirrors.cloud.tencent.com/npm/
 npm run dev                 # http://localhost:3000
-npm run verify              # 零依赖静态自检（32 项）
+npm run verify              # 零依赖静态自检（84 项，含 44 文件逐值哈希）
 npm run lint                # tsc --noEmit
 npm run build               # dist/，base './' 子路径可用
-node scripts/verify-browser.mjs http://127.0.0.1:8899/   # 真 Chrome + Playwright（25 项）
+node scripts/verify-browser.mjs http://127.0.0.1:8899/   # 真 Chrome + Playwright（31 项）
 ```
 
-零外部请求、零 Google Fonts 外链、AI Studio 模板残留已清（`react-example` / `@google/genai` / `express` / `dotenv` / `DISABLE_HMR` / `copy-unbundled-src-assets` / `.env.example` / `metadata.json` / `bun.lock` 全部不在盘）。
+**外部字体允许使用**：JetBrains Mono / Noto Serif SC / Plus Jakarta Sans 走 Google Fonts；受限网络下由 `PingFang SC` / `system-ui` / `ui-monospace` 回退栈兜住，不影响页面。除字体域名外无外部请求。AI Studio 模板残留已清（`react-example` / `@google/genai` / `express` / `dotenv` / `DISABLE_HMR` / `copy-unbundled-src-assets` / `.env.example` / `metadata.json` / `bun.lock` 全部不在盘）。
 
 ## 目录
 
 ```
-src/aosp/           HCT / Quantizer / ColorSpec2021·2025 / SchemeCmf / 色彩工具 / GLSL 着色器
+src/drop-in/        实验田 md3e-try 逐值副本（44 文件 + SHA256SUMS）
+src/aosp/           HCT / Quantizer / ColorSpec2021·2025 / SchemeCmf / 色彩工具 + 两个接线层
 src/aosp/components/ 7 个表达性组件（涟漪 / 滑块 / 开关 / 按钮组 / 分裂按钮 / 加载指示器 / 浮动工具栏）
 src/data/           色值考据结构化数据（A/C/D 分层）
 src/components/     章节组件、取色实验台、色卡原语
