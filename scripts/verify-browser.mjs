@@ -106,6 +106,36 @@ ck('快速抬起后仍继续扩散', peak > atRelease.cnt && peakR >= atRelease.
 ck('扩散至满幅（半径≈画布半对角）', peakR >= 40, 'peakR=' + peakR);
 ck('存活覆盖 ENTER+EXIT（≥600ms）', aliveMs >= 600, 'alive=' + aliveMs + 'ms');
 
+// ===== 开关：小球能到边、点击能打开（移动端 touchAction / click 语义） =====
+const mainSw = p.locator('[role="switch"][aria-label="切换浅色或深色动态方案"]');
+await mainSw.scrollIntoViewIfNeeded(); await p.waitForTimeout(250);
+if (await mainSw.getAttribute('aria-checked') === 'true') { await mainSw.click(); await p.waitForTimeout(450); }
+ck('开关 touchAction none', await mainSw.evaluate(e => getComputedStyle(e).touchAction) === 'none');
+await mainSw.click(); await p.waitForTimeout(500);
+ck('纯净点击可打开', await mainSw.getAttribute('aria-checked') === 'true');
+ck('打开态小球落位 36px', await mainSw.evaluate(e => e.querySelector('span.z-30')?.style.left) === '36px');
+const sbox = await mainSw.boundingBox();
+const sx = sbox.x + sbox.width / 2, sy = sbox.y + sbox.height / 2;
+await p.mouse.move(sx, sy); await p.mouse.down();
+const dragLeft = [];
+for (const dx of [10, 24, 40, 60]) { await p.mouse.move(sx + dx, sy, { steps: 3 }); dragLeft.push(await mainSw.evaluate(e => parseFloat(e.querySelector('span.z-30')?.style.left || '0'))); }
+await p.mouse.up(); await p.waitForTimeout(600);
+ck('拖拽越过右极点（橡皮筋过冲）', Math.max(...dragLeft) > 36, 'max=' + Math.max(...dragLeft));
+ck('拖到边松手仍为打开态', await mainSw.getAttribute('aria-checked') === 'true');
+await mainSw.click(); await p.waitForTimeout(500);
+ck('二次点击可关闭（无重复切换）', await mainSw.getAttribute('aria-checked') === 'false');
+// 全站 4 枚开关逐一可切换
+let swPass = 0;
+for (let i = 0; i < await p.locator('[role="switch"]').count(); i++) {
+  const e = p.locator('[role="switch"]').nth(i);
+  await e.scrollIntoViewIfNeeded(); await p.waitForTimeout(100);
+  const before = await e.getAttribute('aria-checked');
+  await e.click(); await p.waitForTimeout(400);
+  if (before !== await e.getAttribute('aria-checked')) swPass++;
+  await e.click(); await p.waitForTimeout(300);
+}
+ck('4 枚开关均可切换', swPass === 4, swPass + '/4');
+
 let pass = 0;
 for (const r of results) { console.log((r.ok ? '✓' : '✗') + ' ' + r.n + (r.detail ? '  ' + r.detail : '')); if (r.ok) pass++; }
 console.log(`\n浏览器验收 ${pass}/${results.length} PASSED`);

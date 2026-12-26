@@ -83,7 +83,8 @@ ck('Morph 序列 7 形且非空', () => {
 
 console.log('7) 与实验田组件真值一致…');
 const slider = read('src/aosp/components/ExpressiveSlider.tsx');
-const sw = read('src/aosp/components/MaterialSwitch.tsx');
+const swShim = read('src/aosp/components/MaterialSwitch.tsx');
+const swMaster = read('src/drop-in/components/AospExpressiveSwitch.tsx');
 ck('滑块 4dp→2dp / 6dp 断隙 / 4dp stop', () =>
   assert.ok(slider.includes('THUMB_WIDTH_REST = 4') && slider.includes('THUMB_WIDTH_PRESSED = 2') &&
     slider.includes('THUMB_TRACK_GAP = 6') && slider.includes('STOP_INDICATOR_SIZE = 4')));
@@ -97,11 +98,28 @@ ck('滑块无自创位置/宽度 transition', () =>
   assert.ok(!slider.includes("transition: 'width") && !slider.includes('transition: dragging')));
 ck('滑块标签 83/117ms', () => assert.match(slider, /LABEL_IN_DURATION_MS = 83/) && assert.match(slider, /LABEL_OUT_DURATION_MS = 117/));
 ck('滑块 rAF 命令式跟手', () => assert.ok(slider.includes('requestAnimationFrame(applyDragFrame)')));
-ck('开关 52×32 / 40 状态层 / 16→36 行程', () =>
-  assert.ok(sw.includes('TRACK_W = 52') && sw.includes('TRACK_H = 32') &&
-    sw.includes('RIPPLE_BOX = 40') && sw.includes('REST_RIGHT = TRACK_W - TRACK_H / 2')));
-ck('开关弹簧为 ExpressiveMotionTokens 800/0.6', () =>
-  assert.ok(sw.includes('STIFFNESS = 800') && sw.includes('DAMPING_RATIO = 0.6') && sw.includes('2 * DAMPING_RATIO * Math.sqrt')));
-ck('开关 16/24/28dp thumb', () => assert.match(sw, /thumbDiameter = pressed \? 28 : checked \|\| showIcons \? 24 : 16/));
+ck('开关为母版逐值重导出（无自写逻辑）', () =>
+  assert.ok(swShim.includes("from '../../drop-in/components/AospExpressiveSwitch'") &&
+    !swShim.includes('springState') && !swShim.includes('TRACK_W') && !swShim.includes('handlePointerDown')));
+ck('母版开关 52×32 / 40 状态层 / 16→36 行程', () =>
+  assert.ok(swMaster.includes('TRACK_W = 52') && swMaster.includes('TRACK_H = 32') &&
+    swMaster.includes('STATE_LAYER_SIZE = 40') && swMaster.includes('TRAVEL_MAX = TRACK_W - TRACK_H / 2')));
+ck('母版开关弹簧 800/0.6（同源 spring.ts）', () =>
+  assert.ok(swMaster.includes('M3_SPRING_EXPRESSIVE_FAST') || read('src/drop-in/aosp/spring.ts').includes('stiffness: 800')));
+ck('母版开关 16/24/28dp thumb', () => assert.match(swMaster, /thumbSize = isPressed \? 28 : checked \|\| showIcons \? 24 : 16/));
+
+console.log('8) 开关「小球移不到边 / 无法打开」根因防线…');
+ck('touchAction none 防浏览器抢滚动', () => assert.match(swMaster, /touchAction: 'none'/));
+ck('pointerdown 停弹簧（cancelThumbSpring）', () => assert.match(swMaster, /cancelThumbSpring\(\);/));
+ck('DRAG_DEAD_ZONE 4px 前不接管位置', () =>
+  assert.match(swMaster, /DRAG_DEAD_ZONE = 4/) && assert.match(swMaster, /if \(!d\.dragging && d\.maxAbsDx < DRAG_DEAD_ZONE\) return;/));
+ck('边界 30% 橡皮筋与 ±6px 过冲（小球能到边）', () =>
+  assert.match(swMaster, /\* 0\.3/) && assert.match(swMaster, /TRAVEL_MAX \+ 6/));
+ck('点击切换由原生 click 负责', () => assert.match(swMaster, /onChange\(!checked\)/));
+ck('CLICK_SUPPRESS_WINDOW_MS 防二次切换', () =>
+  assert.match(swMaster, /CLICK_SUPPRESS_WINDOW_MS = 600/) && assert.match(swMaster, /suppressClickUntilRef/));
+ck('pointercancel 回弹原状态且不派发 onChange', () =>
+  assert.match(swMaster, /const handlePointerCancel/) && assert.match(swMaster, /cancel 无 click 跟随/));
+ck('onLostPointerCapture 兜底松手', () => assert.match(swMaster, /onLostPointerCapture/));
 
 console.log(`\n静态自检 ${n}/${n} PASSED`);

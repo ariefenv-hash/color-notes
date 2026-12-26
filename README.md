@@ -42,22 +42,22 @@
 | 项 | 实验田真值 | 本版 |
 |---|---|---|
 | 滑块 | 4dp→2dp 竖柄 / 6dp leading space / 4dp stop / XS·M·L 句柄 44·44·68 / compact-xs 32 / 标签 83·117ms / rAF 命令式跟手 | 已对齐；撤销自创 80·120·150ms transition 与逐 pointermove 重渲 |
-| 开关 | 52×32dp 轨道 / 16·24·28dp thumb / 40×40 状态层 / `ExpressiveMotionTokens` 弹簧 800·0.6 | 已对齐；撤销自创 620/36 |
+| 开关 | 52×32dp 轨道 / 16·24·28dp thumb / 40×40 状态层 / `ExpressiveMotionTokens` 弹簧 800·0.6 / touchAction none / 边界橡皮筋 | **逐值复制** `src/drop-in/components/AospExpressiveSwitch.tsx`；`src/aosp/components/MaterialSwitch.tsx` 只做别名与默认值接线 |
 | 按钮组 / 分裂按钮 / 浮动工具栏 | 2dp 间距、8→4→50% / 4→12→50% 圆角 morph、64dp 高 | 一致 |
 | 涟漪引擎 / GLSL | `RippleEngine.ts` ENTER 450 / EXIT 375、`exitDelayMs` 补满扩散、三套逐值 shader | **逐值复制**，`src/drop-in/aosp/RippleEngine.ts`；`src/aosp/shaders.ts` 只做别名重导出 |
 | 形变几何 | `MaterialShapes.java` + `Morph.asCubics()` 七形序列 | **逐值复制**，`src/drop-in/aosp/materialShapes.ts`；`src/aosp/materialShapes.ts` 只补中文标签与 viewBox 缩放 |
 
-**「网页能做的直接逐值复制」**：实验田 `drop-in/` 全套 44 文件已原样放进 `src/drop-in/`（`SHA256SUMS` 可逐项复核）。涟漪时序与着色器、Morph 几何、插值器、弹簧一律由这份副本负责，站点 `src/aosp/shaders.ts` / `materialShapes.ts` 只保留别名与元数据，**不再有自写近似实现**。上一版「渲染出空 canvas」「涟漪扩散被打断」两个问题随这次替换一并消失。
+**「网页能做的直接逐值复制」**：实验田 `drop-in/` 全套 44 文件已原样放进 `src/drop-in/`（`SHA256SUMS` 可逐项复核）。涟漪时序与着色器、Morph 几何、插值器、弹簧、开关拖拽/点击语义一律由这份副本负责；站点 `src/aosp/shaders.ts` / `materialShapes.ts` / `components/MaterialSwitch.tsx` 只保留别名、元数据与默认值接线，**不再有自写近似实现**。上一版「渲染出空 canvas」「涟漪扩散被打断」随替换消失；本轮「小球移不到边 / 无法打开」也靠把开关换成母版逐值组件修好（详见核查报告第七节）。
 
 ## 运行
 
 ```bash
 npm install --registry=https://mirrors.cloud.tencent.com/npm/
 npm run dev                 # http://localhost:3000
-npm run verify              # 零依赖静态自检（84 项，含 44 文件逐值哈希）
+npm run verify              # 零依赖静态自检（93 项，含 44 文件逐值哈希）
 npm run lint                # tsc --noEmit
 npm run build               # dist/，base './' 子路径可用
-node scripts/verify-browser.mjs http://127.0.0.1:8899/   # 真 Chrome + Playwright（31 项）
+node scripts/verify-browser.mjs http://127.0.0.1:8899/   # 真 Chrome + Playwright（38 项）
 ```
 
 **外部字体允许使用**：JetBrains Mono / Noto Serif SC / Plus Jakarta Sans 走 Google Fonts；受限网络下由 `PingFang SC` / `system-ui` / `ui-monospace` 回退栈兜住，不影响页面。除字体域名外无外部请求。AI Studio 模板残留已清（`react-example` / `@google/genai` / `express` / `dotenv` / `DISABLE_HMR` / `copy-unbundled-src-assets` / `.env.example` / `metadata.json` / `bun.lock` 全部不在盘）。

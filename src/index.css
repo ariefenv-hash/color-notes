@@ -6,6 +6,9 @@
   --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+  /* 逐值副本内 focus-visible 用的是 MDC 变量名，桥到站点主题 */
+  --md-sys-color-primary: var(--c-primary);
+
   --c-primary: #2d666e;
   --c-on-primary: #ffffff;
   --c-primary-container: #b2ebf3;
